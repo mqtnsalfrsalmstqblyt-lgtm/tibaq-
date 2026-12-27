@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مخطط مصنع المتاجر القابلة للبيع المتكرر — المنهجية المنقّحة من مرجع سنيوريتا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8F6F3;
+      --surface: #FFFFFF;
+      --surface-2: #F3EFEA;
+      --ink: #1F1815;
+      --muted: #5C504A;
+      --border: #E5DDD6;
+      --accent: #9B2C64;
+      --accent-bright: #D65A98;
+      --accent-soft: #FCEBF3;
+      --teal: #0F766E;
+      --teal-soft: #E6F7F5;
+      --indigo: #3730A3;
+      --indigo-soft: #EEF2FF;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --radius: 14px;
+      --shadow: 0 2px 12px rgba(31, 24, 21, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 45;
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0F766E, #9B2C64);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .kpi-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .kpi-pill {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal);
+      white-space: nowrap;
+    }
+
+    /* Nav Tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0.88rem 1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent-bright);
+    }
+
+    /* Main */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1.4rem 1.25rem 3.5rem;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .sec-head h2 {
+      margin: 0 0 0.2rem;
+      font-size: 1.32rem;
+      font-weight: 800;
+    }
+
+    .sec-head p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.2rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .b-teal { background: var(--teal-soft); color: var(--teal); }
+    .b-rose { background: var(--accent-soft); color: var(--accent); }
+    .b-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .b-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Split 85/15 Blueprint */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    .svg-wrap { width: 100%; overflow-x: auto; }
+    svg.factory-svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+      direction: rtl;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .f-block { cursor: pointer; transition: opacity 0.18s; }
+    .f-block:hover rect.fb { stroke-width: 2.8; }
+
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: 0.75rem 0 0;
+    }
+
+    .checklist li {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.55rem 0.75rem;
+      margin-bottom: 0.45rem;
+      font-size: 0.88rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: flex-start;
+    }
+
+    .dot-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #fff;
+      font-size: 0.73rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+
+    /* 6-Stage Pipeline */
+    .pipe-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .pipe-btn {
+      appearance: none;
+      text-align: right;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .pipe-btn:hover { border-color: var(--teal); }
+    .pipe-btn.active {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+
+    .pipe-btn .p-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--teal);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .pipe-btn .p-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .pipe-btn .p-time {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      display: block;
+    }
+
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.9rem;
+    }
+
+    .gate-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--teal);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+
+    .gate-box h4 {
+      margin: 0 0 0.3rem;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .gate-box p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Lessons Guardrails */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.38rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .lesson-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent-bright);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .lesson-card h3 {
+      margin: 0.35rem 0 0.35rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .lesson-card p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .lesson-rule {
+      margin-top: 0.65rem;
+      padding: 0.5rem 0.65rem;
+      background: var(--teal-soft);
+      color: #0B4F4A;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    /* Productized Niche Configurator */
+    .niche-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.9fr) minmax(0, 1.5fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .niche-btn {
+      appearance: none;
+      width: 100%;
+      text-align: right;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0.8rem 0.95rem;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .niche-btn:hover { border-color: var(--accent-bright); }
+    .niche-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .tier-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.9rem;
+    }
+
+    .tier-box h4 {
+      margin: 0 0 0.25rem;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .tier-box ul {
+      margin: 0.45rem 0 0;
+      padding-right: 1.1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .tier-box li { margin-bottom: 0.25rem; }
+
+    .code-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      background: var(--surface-2);
+      color: #4A2E20;
+      padding: 0.12rem 0.4rem;
+      border-radius: 4px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    @media (max-width: 960px) {
+      .split-grid, .niche-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">FCT</div>
+        <div>
+          <h1>مصنع المتاجر القابلة للبيع المتكرر — المنهجية المنقّحة (مرجع سنيوريتا)</h1>
+          <p>تحويل معمارية سنيوريتا (v4.1 + RC10.7.1) إلى قالب إنتاج قياسي لإطلاق متاجر عملاء جدد خلال ساعات لا أسابيع</p>
+        </div>
+      </div>
+      <div class="kpi-pills">
+        <span class="kpi-pill">85% نواة ثابتة قابلة للاستنساخ</span>
+        <span class="kpi-pill">15% تخصيص هوية العميل</span>
+        <span class="kpi-pill">3 سنيبتات + 1 ZIP</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="أقسام مخطط المصنع">
+    <div class="nav-inner" id="factoryTabs">
+      <button type="button" class="tab-btn active" data-tab="blueprint">1. معمارية 85% ثابت / 15% متغيّر</button>
+      <button type="button" class="tab-btn" data-tab="pipeline">2. خط الإنتاج المنقّح (6 مراحل)</button>
+      <button type="button" class="tab-btn" data-tab="guardrails">3. القواعد الذهبية من تجربة سنيوريتا (8 قوانين)</button>
+      <button type="button" class="tab-btn" data-tab="productize">4. استنساخ المنتج لقطاعات جديدة + الباقات</button>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- TAB 1: 85/15 WHITE-LABEL CORE VS BRAND SKIN -->
+    <section id="panel-blueprint" class="panel active">
+      <div class="sec-head">
+        <div>
+          <h2>مخطط فصل «النواة القابلة للبيع المتكرر» عن «هوية العميل»</h2>
+          <p>السر في تحويل المشروع لمنتج يُباع مراراً هو فصل 85% من البناء الهندسي الثابت عن 15% فقط تتغيّر لكل عميل جديد. اضغط على أي كتلة لفحص قائمة الاستنساخ:</p>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="svg-wrap">
+            <svg class="factory-svg" id="factorySvg" viewBox="0 0 760 470" role="img" aria-label="مخطط فصل النواة الثابتة 85% عن طبقة تخصيص العميل 15%">
+              <!-- Zone A: Reusable Core (85%) -->
+              <rect x="16" y="16" width="728" height="256" rx="14" fill="#F0FAF8" stroke="#0F766E" stroke-width="1.8"/>
+              <text x="726" y="42" text-anchor="start" font-size="14" font-weight="800" fill="#0F766E">النواة القياسية الثابتة — 85% (تُبنى مرة واحدة وتُباع لكل عميل)</text>
+
+              <g class="f-block" data-fid="core_assets">
+                <rect class="fb" x="510" y="62" width="216" height="84" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+                <text x="618" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F766E">1. محرك الأصول (Zero Disk I/O)</text>
+                <text x="618" y="109" text-anchor="middle" font-size="11.5" fill="#5C504A">manifest.json · خط WOFF2 محلي</text>
+                <text x="618" y="128" text-anchor="middle" font-size="11.5" fill="#5C504A">10 JS تفاعلية · 0 ملفات .gz</text>
+              </g>
+
+              <g class="f-block" data-fid="core_s1">
+                <rect class="fb" x="272" y="62" width="222" height="84" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+                <text x="383" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F766E">2. سنيبت 1 — النواة والتصفح</text>
+                <text x="383" y="109" text-anchor="middle" font-size="11.5" fill="#5C504A">الهيدر، العملة، شورتكود الرئيسية</text>
+                <text x="383" y="128" text-anchor="middle" font-size="11.5" fill="#5C504A">تراجع السلة، الحماية، الصفحات الكلاسيكية</text>
+              </g>
+
+              <g class="f-block" data-fid="core_s2">
+                <rect class="fb" x="34" y="62" width="222" height="84" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+                <text x="145" y="88" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F766E">3. سنيبت 2 — الدفع والعمليات</text>
+                <text x="145" y="109" text-anchor="middle" font-size="11.5" fill="#5C504A">بوابة التحويل + رفع الإيصال AJAX</text>
+                <text x="145" y="128" text-anchor="middle" font-size="11.5" fill="#5C504A">منع تكرار المرجع + السياسات والتقييمات</text>
+              </g>
+
+              <g class="f-block" data-fid="core_infra">
+                <rect class="fb" x="34" y="166" width="692" height="86" rx="10" fill="#FFFFFF" stroke="#3730A3" stroke-width="1.6"/>
+                <text x="380" y="194" text-anchor="middle" font-size="13.5" font-weight="800" fill="#3730A3">4. العقد القياسي للبنية التحتية (GeneratePress + WooCommerce HPOS + PHP 8.5 Safe)</text>
+                <text x="380" y="216" text-anchor="middle" font-size="12" fill="#5C504A">4 إضافات كحد أقصى · بدون strict types على خطافات WP/WC · هيكل وحدات includes/00..07</text>
+                <text x="380" y="236" text-anchor="middle" font-size="11.5" fill="#0F766E">النتيجة: استقرار طويل المدى + تحديث آمن لووردبريس وووكومرس + إنقاذ فوري عبر Safe Mode</text>
+              </g>
+
+              <!-- Bridge Arrow -->
+              <line x1="380" y1="272" x2="380" y2="306" stroke="#9B2C64" stroke-width="2.5" stroke-dasharray="5,3"/>
+
+              <!-- Zone B: Client Skin & Config (15%) -->
+              <rect x="16" y="308" width="728" height="146" rx="14" fill="#FFF5FA" stroke="#D65A98" stroke-width="2"/>
+              <text x="726" y="334" text-anchor="start" font-size="14" font-weight="800" fill="#9B2C64">طبقة تخصيص العميل الجديد — 15% فقط (تُنجز خلال 4 إلى 6 ساعات)</text>
+
+              <g class="f-block" data-fid="skin_s3">
+                <rect class="fb" x="510" y="352" width="216" height="82" rx="10" fill="#FFFFFF" stroke="#D65A98" stroke-width="1.8"/>
+                <text x="618" y="378" text-anchor="middle" font-size="13" font-weight="800" fill="#9B2C64">أ. سنيبت 3 — جلد الهوية</text>
+                <text x="618" y="399" text-anchor="middle" font-size="11.5" fill="#5C504A">12 لوناً دلالياً (WCAG AA)</text>
+                <text x="618" y="418" text-anchor="middle" font-size="11.5" fill="#5C504A">الشعار، تدرج البانر، الزوايا</text>
+              </g>
+
+              <g class="f-block" data-fid="skin_config">
+                <rect class="fb" x="272" y="352" width="222" height="82" rx="10" fill="#FFFFFF" stroke="#D65A98" stroke-width="1.8"/>
+                <text x="383" y="378" text-anchor="middle" font-size="13" font-weight="800" fill="#9B2C64">ب. إعدادات التاجر (Options)</text>
+                <text x="383" y="399" text-anchor="middle" font-size="11.5" fill="#5C504A">رقم واتساب، حسابات البنوك</text>
+                <text x="383" y="418" text-anchor="middle" font-size="11.5" fill="#5C504A">العملة، حد الشحن، نصوص السياسات</text>
+              </g>
+
+              <g class="f-block" data-fid="skin_catalog">
+                <rect class="fb" x="34" y="352" width="222" height="82" rx="10" fill="#FFFFFF" stroke="#D65A98" stroke-width="1.8"/>
+                <text x="145" y="378" text-anchor="middle" font-size="13" font-weight="800" fill="#9B2C64">ج. الكتالوج والصور الحقيقية</text>
+                <text x="145" y="399" text-anchor="middle" font-size="11.5" fill="#5C504A">8 صور أقسام (1:1) + بانر البداية</text>
+                <text x="145" y="418" text-anchor="middle" font-size="11.5" fill="#5C504A">استيراد المنتجات عبر CSV</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <aside class="card" id="factoryInspector" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: 6-STAGE REFINED PIPELINE -->
+    <section id="panel-pipeline" class="panel">
+      <div class="sec-head">
+        <div>
+          <h2>خط الإنتاج المنقّح لبناء أي متجر جديد (من الصفر حتى التسليم)</h2>
+          <p>مرتّب بالترتيب الصحيح الذي يمنع إعادة العمل (Zero Rework) ويختصر وقت التنفيذ بأكثر من 75%.</p>
+        </div>
+      </div>
+
+      <div class="pipe-steps" id="pipeSteps"></div>
+      <div class="card" id="pipeDetail" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 3: 8 FIELD-TESTED GUARDRAILS -->
+    <section id="panel-guardrails" class="panel">
+      <div class="sec-head">
+        <div>
+          <h2>القوانين الذهبية الثمانية المستخلصة من بناء سنيوريتا</h2>
+          <p>كل قانون هنا وُلد من تجربة ميدانية حقيقية (من RC8.5 حتى RC10.7.1) لتصبح معايير ثابتة في مصنع متاجرك القادم.</p>
+        </div>
+      </div>
+
+      <div class="filter-row" id="lessonFilters">
+        <button type="button" class="chip-btn active" data-lcat="all">كل القوانين (8)</button>
+        <button type="button" class="chip-btn" data-lcat="arch">الهندسة والتغليف</button>
+        <button type="button" class="chip-btn" data-lcat="ux">الجوال وتجربة البيع</button>
+        <button type="button" class="chip-btn" data-lcat="sales">التسليم وإغلاق البيع</button>
+      </div>
+
+      <div class="lessons-grid" id="lessonsGrid"></div>
+    </section>
+
+    <!-- TAB 4: PRODUCTIZED NICHE CONFIGURATOR & TIERS -->
+    <section id="panel-productize" class="panel">
+      <div class="sec-head">
+        <div>
+          <h2>محوّل المنهجية إلى منتج يُباع لقطاعات متعددة (Productized Store)</h2>
+          <p>اختر قطاع العميل القادم لترى فوراً ما الذي يتغير في الـ 15% فقط، وباقات البيع الجاهزة التي يمكنك عرضها عليه:</p>
+        </div>
+      </div>
+
+      <div class="niche-grid">
+        <div id="nicheList"></div>
+        <div class="card" id="nicheDetail" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== 1. DATA =====
+    const FACTORY_BLOCKS = {
+      core_assets: {
+        title: "محرك الأصول القياسي (Zero Disk I/O)",
+        badge: "ثابت 85%",
+        bClass: "b-teal",
+        time: "0 ساعات (جاهز للاستنساخ)",
+        summary: "إضافة مرافقة واحدة تحمل كل الأصول الثابتة وتفحص سلامتها دون أي قراءة قرص متكررة في كل زيارة.",
+        items: [
+          "لا تستخدم hash_file() أبداً مع كل طلب زائر؛ استخدم manifest.json ثابت يُولّد وقت البناء.",
+          "ادمج خط Tajawal بصيغة WOFF2 محلياً (أو خط عربي مفتوح المصدر OFL) لضمان سرعة واستقرار العربية.",
+          "امنع وجود أي ملفات .gz داخل ملف ZIP الموزّع.",
+          "غيّر فقط بادئة الإضافة واسم المجلد عند إنشاء علامة تجارية جديدة (White-Labeling)."
+        ]
+      },
+      core_s1: {
+        title: "سنيبت 1 — النواة والواجهة الموحّدة",
+        badge: "ثابت 85%",
+        bClass: "b-teal",
+        time: "ساعة واحدة (ضبط النصوص والروابط)",
+        summary: "يقدّم واجهة متجر متكاملة تبيع من الصفحة الأولى مع حماية ضد الإغراق وتوافق كامل مع الصفحات الكلاسيكية.",
+        items: [
+          "استخدم دوال ووكومرس القياسية مثل wc_get_page_permalink() دائماً وتجنّب أي دوال مساعدة غير معرّفة.",
+          "افصل منتجات «الأكثر مبيعاً» (4 قطع) عن «وصل حديثاً» (4 قطع مختلفة بلا تكرار).",
+          "ضمّن مبدّل العملة الحي، شريط الشحن المجاني، وتراجع حذف السلة (10 ثوانٍ) كميزة بيعية قياسية.",
+          "أبقِ جدول حماية الإغراق (rate_limits) وحارس Store API مفعّلين افتراضياً."
+        ]
+      },
+      core_s2: {
+        title: "سنيبت 2 — بوابة التحويل والسياسات والتقييمات",
+        badge: "ثابت 85%",
+        bClass: "b-teal",
+        time: "ساعة واحدة (تخصيص الحقول والسياسات)",
+        summary: "المحرك التجاري الذي يجعل متجرك جاهزاً للسوق العربي واليمني والخليجي فوراً بدون تعقيد بوابات الدفع.",
+        items: [
+          "بوابة التحويل البنكي المحلية + رفع الإيصال عبر AJAX + منع تكرار رقم المرجع + مهلة تأكيد (12 ساعة).",
+          "فصل بوابة الدفع الرسمية عن واتساب (واتساب للدعم والطلبات الخاصة فقط).",
+          "تفعيل تقييمات النجوم الحقيقية (#reviews) وإنشاء صفحتي الاسترجاع والخصوصية تلقائياً من اليوم الأول.",
+          "تفعيل أو تعطيل «حقول التخصيص/التطريز» بخيار واحد حسب قطاع العميل."
+        ]
+      },
+      core_infra: {
+        title: "العقد القياسي للبنية التحتية (WP + WC + GP)",
+        badge: "أساس ثابت",
+        bClass: "b-indigo",
+        time: "30 دقيقة (تثبيت قياسي)",
+        summary: "قاعدة خفيفة بـ 4 إضافات فقط تضمن سرعة الجوال وتحديثات آمنة لسنوات دون كسر المتجر.",
+        items: [
+          "قالب GeneratePress كإطار خفيف دون تعديل ملفاته الأساسية أبداً.",
+          "ووكومرس بوضع HPOS للطلبات + صفحات كلاسيكية للسلة والدفع وحسابي.",
+          "الالتزام بقواعد PHP 8.3–8.5: بدون strict types على خطافات WP/WC.",
+          "قاعدة Anti Big-Bang: الحفاظ على وحدات includes/00..07 وعدم إعادة البناء المفاجئ بدون اختبارات."
+        ]
+      },
+      skin_s3: {
+        title: "سنيبت 3 — جلد الهوية البصرية للعميل (15%)",
+        badge: "متغيّر لكل عميل",
+        bClass: "b-rose",
+        time: "1.5 – 2 ساعة",
+        summary: "الملف الوحيد الذي تلمسه لتغيير شخصية المتجر بالكامل من متجر تطريز إلى عطور أو عبايات أو عسل دون لمس البرمجة.",
+        items: [
+          "استبدل 12 متغيّراً لونياً دلالياً فقط (مع التأكد من تباين WCAG 2.2 AA).",
+          "اضبط الشعار الدائري أو الأفقي، وتدرّج بانر البداية، ونمط البطاقات والأزرار.",
+          "احتفظ بقواعد الجوال المنقّحة (minmax(0,1fr) في الدفع + 0px انزلاق أفقي + شريط علوي نظيف).",
+          "0 دوال منطقية في سنيبت 3 = تعديل بصري آمن 100%."
+        ]
+      },
+      skin_config: {
+        title: "إعدادات التاجر والخيارات (wp_options)",
+        badge: "متغيّر لكل عميل",
+        bClass: "b-rose",
+        time: "30 دقيقة",
+        summary: "بيانات العميل الحقيقية تُحقن من لوحة التحكم دون كتابة سطر كود واحد.",
+        items: [
+          "إدخال رقم واتساب المعتمد، وأرقام الحسابات البنكية/المحافظ وأسماء أصحابها بدقة.",
+          "ضبط العملة الأساسية وسعر الصرف وحد الشحن المجاني ومدة التجهيز والتوصيل.",
+          "تخصيص نصوص سياسة الاسترجاع والخصوصية لتناسب طبيعة منتجات العميل.",
+          "قاعدة أمان: لا تغيّر الإضافة عند التفعيل العملة أو الأسعار أو الضرائب بصمت أبداً."
+        ]
+      },
+      skin_catalog: {
+        title: "الكتالوج والصور الحقيقية للعميل",
+        badge: "متغيّر لكل عميل",
+        bClass: "b-rose",
+        time: "1 – 2 ساعة",
+        summary: "اللمسة التي تحوّل القالب إلى متجر حقيقي ينبض بمنتجات العميل.",
+        items: [
+          "تجهيز 8 صور أقسام مربعة (1:1) مضغوطة Progressive JPG / WebP لضمان شبكة 4×2 مكتملة (8/8).",
+          "تجهيز صورة البانر الرئيسي (Hero) مضغوطة ومحمّلة مسبقاً (LCP Preload).",
+          "استيراد منتجات العميل عبر CSV القياسي مع تصفير أي أسماء علامات قديمة (Zero Brand Leak)."
+        ]
+      }
+    };
+
+    const PIPELINE = [
+      {
+        num: "المرحلة 01", title: "التأسيس النظيف", time: "30 دقيقة",
+        goal: "تجهيز بيئة ووردبريس خفيفة وموحدة قبل كتابة أو رفع أي سنيبت.",
+        gates: [
+          { h: "تثبيت الحزمة القياسية", p: "ووردبريس + ووكومرس (HPOS) + GeneratePress + Code Snippets فقط." },
+          { h: "تثبيت الصفحات الكلاسيكية", p: "التأكد أن السلة والدفع وحسابي تعمل بالوضع الكلاسيكي لا المكوّنات." },
+          { h: "فحص بيئة PHP 8.3–8.5", p: "ذاكرة 256MB على الأقل، HTTPS فعّال، وتفعيل WP Cron." }
+        ]
+      },
+      {
+        num: "المرحلة 02", title: "تركيب النواة والأصول (85%)", time: "30 دقيقة",
+        goal: "رفع الحزمة الثابتة المختبرة مسبقاً (1 ZIP + 3 Snippets) بضغطة زر.",
+        gates: [
+          { h: "إضافة الأصول (Zero Disk I/O)", p: "تثبيت ملف ZIP والتحقق من manifest.json والخط المحلي Tajawal WOFF2." },
+          { h: "تثبيت السنيبتات الثلاثة بالترتيب", p: "سنيبت 1 (النواة) ← سنيبت 2 (الدفع والسياسات) ← سنيبت 3 (الهوية)." },
+          { h: "حظر السنيبت الرابع", p: "قاعدة صارمة: أي تعديل مستقبلي يُدمج داخل السنيبت المعني فقط." }
+        ]
+      },
+      {
+        num: "المرحلة 03", title: "ضبط الماليات والسياسات والثقة", time: "45 دقيقة",
+        goal: "تجهيز دورة الشراء الكاملة من اليوم الأول دون تأجيلها لآخر المشروع.",
+        gates: [
+          { h: "بوابة التحويل ورفع الإيصال", p: "إدخال حسابات العميل وتجربة رفع إيصال والتحقق من منع تكرار المرجع." },
+          { h: "السياسات والتقييمات تلقائياً", p: "نشر /refund_returns/ و /privacy-policy/ وتفعيل تقييمات النجوم (#reviews)." },
+          { h: "فصل واتساب عن الدفع", p: "ربط واتساب للدعم والطلبات الخاصة والهدايا فقط." }
+        ]
+      },
+      {
+        num: "المرحلة 04", title: "تخصيص الهوية والجوال (15%)", time: "2 ساعة",
+        goal: "إكساء المتجر بألوان وهوية العميل مع تصفح فائق السلاسة على الجوال.",
+        gates: [
+          { h: "12 دوراً لونياً (WCAG AA)", p: "تحديث متغيرات الألوان في سنيبت 3 فقط دون لمس الكود البرمجي." },
+          { h: "تناسق الأقسام والرفوف", p: "شبكة أقسام 4×2 (8/8 صور مربعة) ورفوف 4+4 بلا تكرار للمنتجات." },
+          { h: "حماية شاشات الجوال", p: "0px انزلاق أفقي، تمرير أفقي ناعم للرفوف، وحماية minmax(0,1fr) في الدفع." }
+        ]
+      },
+      {
+        num: "المرحلة 05", title: "بوابات الجودة والفحص (G0–G12)", time: "45 دقيقة",
+        goal: "ضمان خلو المتجر من الأخطاء البرمجية أو التسريبات أو بطء التحميل قبل العرض.",
+        gates: [
+          { h: "فحص PHP 8.5 والروابط", p: "التأكد من عدم وجود دوال مفقودة (مثل wc_get_page_permalink) وسجل أخطاء نظيف." },
+          { h: "فحص نظافة العلامة (Zero Leak)", p: "البحث الشامل للتأكد من خلو الكود والنصوص من أي اسم متجر أو مشروع سابق." },
+          { h: "تجربة طلب حقيقي كاملة", p: "من الصفحة الأولى ← السلة ← تبديل العملة ← الدفع ورفع الإيصال ← لوحة الإدارة." }
+        ]
+      },
+      {
+        num: "المرحلة 06", title: "حزمة التسليم وإغلاق البيع", time: "30 دقيقة",
+        goal: "تسليم احترافي يبهر العميل غير التقني ويجعله يوصي بك لغيره.",
+        gates: [
+          { h: "تقرير المقارنة البصري غير التقني", p: "عرض الفارق بلغة المبيعات وتجربة المتسوّقة + خطة العرض في 3 دقائق." },
+          { h: "النسخة الذهبية للصيانة", p: "تسليم مجلد يحوي (1 ZIP + 3 JSON) مع بطاقة الوضع الآمن ?snippets-safe-mode=1." },
+          { h: "عرض باقة الصيانة الشهرية", p: "تحويل البيع الفردي إلى دخل متكرر عبر التحديثات والنسخ الاحتياطي والدعم." }
+        ]
+      }
+    ];
+
+    const LESSONS = [
+      { cat: "arch", tag: "الهندسة", badge: "b-indigo", title: "1. قاعدة الـ 3 سنيبتات + 1 ZIP الصارمة",
+        desc: "إضافة سنيبت رابع أو خامس للتصحيحات السريعة يخلق تضارباً مستحيلاً تتبّعه بعد شهرين.",
+        rule: "القانون: أي إصلاح يُدمج جراحياً داخل S1 أو S2 أو S3 فقط، ولا يُضاف سنيبت رابع أبداً." },
+      { cat: "arch", tag: "الهندسة", badge: "b-indigo", title: "2. دوال ووكومرس القياسية دائماً (درس RC10.7.1)",
+        desc: "استدعاء دالة مساعدة غير موجودة (مثل snr1_page_url) تسبب بخطأ قاتل في الهيدر فوراً.",
+        rule: "القانون: استخدم wc_get_page_permalink() ودوال WP/WC الأصلية مع فحص function_exists()." },
+      { cat: "arch", tag: "الأداء", badge: "b-teal", title: "3. Zero Disk I/O وخطوط WOFF2 محلية",
+        desc: "حساب hash_file() مع كل زيارة يبطّئ الخادم، والخطوط الخارجية تتعطل مع الإنترنت الضعيف.",
+        rule: "القانون: manifest.json يُبنى مرة واحدة، وخط Tajawal WOFF2 مدمج محلياً داخل إضافة الأصول." },
+      { cat: "arch", tag: "الأمان", badge: "b-amber", title: "4. توافق PHP 8.3–8.5 وعدم التعديل الصامت",
+        desc: "تشديد الأنواع (strict types) على خطافات ووردبريس يكسر المتجر، وتعديل الأسعار عند التفعيل يربك التاجر.",
+        rule: "القانون: لا strict types على خطافات WP/WC، ولا تغييرات صامتة للعملة أو الضرائب عند التفعيل." },
+      { cat: "ux", tag: "الجوال", badge: "b-rose", title: "5. تحصين صفحة الدفع والشريط العلوي للجوال",
+        desc: "صفحة الدفع تنكسر أفقياً على الجوال بدون minmax(0,1fr)، والشريط العلوي يظهر نقاطاً مزدوجة عند التفاف النص.",
+        rule: "القانون: grid-template-columns: minmax(0,1fr) دائماً في الدفع + فحص 0px انزلاق أفقي على 375px." },
+      { cat: "ux", tag: "التحويل", badge: "b-rose", title: "6. الصفحة الأولى للبيع الفوري بلا تكرار",
+        desc: "الصفحة التعريفية بلا منتجات تضيع المبيعات، وتكرار نفس المنتجات في رفين متتاليين يضعف الاحترافية.",
+        rule: "القانون: شبكة 4×2 (8/8 صور) + 4 أكثر مبيعاً + 4 وصل حديثاً مستثناة منها + بانر تخصيص/هدايا." },
+      { cat: "ux", tag: "الثقة", badge: "b-teal", title: "7. تفعيل السياسات والتقييمات من اليوم الأول",
+        desc: "ترك روابط السياسات فارغة أو التقييمات معطّلة يقلّل ثقة المشتري عند التحويل البنكي.",
+        rule: "القانون: أتمتة نشر /refund_returns/ و /privacy-policy/ وتفعيل #reviews تلقائياً في سنيبت 2." },
+      { cat: "sales", tag: "إغلاق البيع", badge: "b-amber", title: "8. الإثبات البصري للعميل غير التقني",
+        desc: "العميل لا يشتري «كوداً نظيفاً أو HPOS»، بل يشتري سرعة شراء من أول شاشة ووضوح ثقة وجوال مريح.",
+        rule: "القانون: سلّم مع كل متجر تقرير مقارنة بصري + سيناريو عرض 3 دقائق على الجوال لإغلاق الصفقة." }
+    ];
+
+    const NICHES = [
+      {
+        id: "n_craft",
+        name: "التطريز والهدايا اليدوية (نموذج سنيوريتا)",
+        time: "4 – 5 ساعات استنساخ",
+        palette: "وردي ناعم + خوخي دافئ + بني شوكولاتة",
+        changes: [
+          "تفعيل حقول «التطريز بالاسم» ودورة اعتماد التصميم في سنيبت 2.",
+          "تفعيل بانر «الهدايا الفاخرة والطلبات الخاصة» المرتبط بواتساب.",
+          "تضمين تنبيه «القطع اليدوية لا تُسترجع بعد التخصيص» في شريط الثقة."
+        ]
+      },
+      {
+        id: "n_perfume",
+        name: "متجر عطور وبخور وهدايا فاخرة",
+        time: "4 ساعات استنساخ",
+        palette: "أسود فحمي + ذهبي دافئ + كريمي عاجي (WCAG AA)",
+        changes: [
+          "تغيير 12 لوناً في سنيبت 3 فقط إلى الهوية الفاخرة الداكنة/الكريمية.",
+          "استبدال حقل التطريز في سنيبت 2 بحقل «كتابة بطاقة إهداء مجانية».",
+          "استبدال الأقسام الثمانية بـ (عطور رجالية، نسائية، بخور، عود، أطقم هدايا، معطرات جو، مسك، عروض)."
+        ]
+      },
+      {
+        id: "n_fashion",
+        name: "متجر عبايات وأزياء ومستلزمات نسائية",
+        time: "5 ساعات استنساخ",
+        palette: "بيج رملي + زيتي هادئ أو موف داكن + أبيض نقي",
+        changes: [
+          "استخدام المنتجات المتغيرة (المقاس / الطول / اللون) مع الحفاظ على عداد المخزون الأقصى في snr-product.js.",
+          "تفعيل حقل اختياري في سنيبت 2 لـ «ملاحظات التعديل/التفصيل».",
+          "تحديث سياسة الاسترجاع لتناسب استبدال المقاسات خلال 3–7 أيام."
+        ]
+      },
+      {
+        id: "n_honey",
+        name: "متجر عسل يمني وقهوة ومنتجات طبيعية",
+        time: "4 ساعات استنساخ",
+        palette: "عسلي كهرماني عميق + أخضر زيتوني + كريمي طبيعي",
+        changes: [
+          "إيقاف حقول التخصيص في سنيبت 2 لتسريع الشراء المباشر بنقرة واحدة (الأوزان: نص كيلو / كيلو).",
+          "إبراز شريط الثقة: «فحص مخبري مضمون + تغليف محكم للشحن الداخلي والدولي».",
+          "إبقاء مبدّل العملة (ريال يمني / سعودي) بارزاً لعملاء المغتربين والهدايا."
+        ]
+      }
+    ];
+
+    // ===== 2. STATE =====
+    const state = {
+      tab: "blueprint",
+      block: "core_s1",
+      pipeIdx: 0,
+      lcat: "all",
+      niche: "n_craft"
+    };
+
+    // ===== 3. RENDERERS =====
+    function renderTabs() {
+      document.querySelectorAll("#factoryTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+      document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === "panel-" + state.tab));
+    }
+
+    function renderBlueprint() {
+      document.querySelectorAll("#factorySvg .f-block").forEach(g => {
+        const isSel = g.dataset.fid === state.block;
+        const r = g.querySelector("rect.fb");
+        if (r) r.setAttribute("stroke-width", isSel ? "3.2" : "1.7");
+      });
+
+      const d = FACTORY_BLOCKS[state.block];
+      document.getElementById("factoryInspector").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;margin-bottom:0.4rem;">
+          <h3 style="margin:0;font-size:1.08rem;">${d.title}</h3>
+          <span class="badge ${d.bClass}">${d.badge}</span>
+        </div>
+        <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.6rem;">زمن التنفيذ لكل عميل جديد: <strong>${d.time}</strong></div>
+        <p style="margin:0;font-size:0.9rem;">${d.summary}</p>
+        <ul class="checklist">
+          ${d.items.map((it, i) => `<li><span class="dot-num">${i + 1}</span><span>${it}</span></li>`).join("")}
+        </ul>
+      `;
+    }
+
+    function renderPipeline() {
+      const wrap = document.getElementById("pipeSteps");
+      wrap.innerHTML = PIPELINE.map((st, idx) => `
+        <button type="button" class="pipe-btn ${idx === state.pipeIdx ? "active" : ""}" data-pidx="${idx}">
+          <span class="p-num">${st.num}</span>
+          <div class="p-title">${st.title}</div>
+          <span class="p-time">المدة: ${st.time}</span>
+        </button>
+      `).join("");
+
+      wrap.querySelectorAll(".pipe-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          state.pipeIdx = Number(b.dataset.pidx);
+          renderPipeline();
+        });
+      });
+
+      const cur = PIPELINE[state.pipeIdx];
+      document.getElementById("pipeDetail").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.45rem;">
+          <h3 style="margin:0;font-size:1.12rem;">${cur.num}: ${cur.title}</h3>
+          <span class="badge b-teal">الزمن القياسي: ${cur.time}</span>
+        </div>
+        <p style="margin:0;color:var(--muted);font-size:0.94rem;"><strong>الهدف:</strong> ${cur.goal}</p>
+        <div class="gate-grid">
+          ${cur.gates.map(g => `<div class="gate-box"><h4>${g.h}</h4><p>${g.p}</p></div>`).join("")}
+        </div>
+      `;
+    }
+
+    function renderLessons() {
+      document.querySelectorAll("#lessonFilters .chip-btn").forEach(b => b.classList.toggle("active", b.dataset.lcat === state.lcat));
+      const rows = LESSONS.filter(l => state.lcat === "all" || l.cat === state.lcat);
+      document.getElementById("lessonsGrid").innerHTML = rows.map(l => `
+        <article class="lesson-card">
+          <span class="badge ${l.badge}">${l.tag}</span>
+          <h3>${l.title}</h3>
+          <p>${l.desc}</p>
+          <div class="lesson-rule">${l.rule}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderNiches() {
+      const list = document.getElementById("nicheList");
+      list.innerHTML = NICHES.map(n => `
+        <button type="button" class="niche-btn ${n.id === state.niche ? "active" : ""}" data-nid="${n.id}">
+          <span style="font-weight:800;font-size:0.9rem;color:var(--ink);">${n.name}</span>
+          <span class="badge b-rose">${n.time}</span>
+        </button>
+      `).join("");
+
+      list.querySelectorAll(".niche-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          state.niche = b.dataset.nid;
+          renderNiches();
+        });
+      });
+
+      const cur = NICHES.find(n => n.id === state.niche) || NICHES[0];
+      document.getElementById("nicheDetail").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+          <h3 style="margin:0;font-size:1.1rem;">${cur.name}</h3>
+          <span class="badge b-teal">${cur.time}</span>
+        </div>
+        <div style="font-size:0.88rem;color:var(--muted);margin-bottom:0.65rem;">الهوية المقترحة في سنيبت 3: <strong>${cur.palette}</strong></div>
+        <h4 style="margin:0 0 0.35rem;font-size:0.9rem;color:var(--accent);">ما الذي يتغيّر فقط (الـ 15%)؟</h4>
+        <ul class="checklist">
+          ${cur.changes.map((c, i) => `<li><span class="dot-num" style="background:var(--accent);">${i + 1}</span><span>${c}</span></li>`).join("")}
+        </ul>
+
+        <h4 style="margin:1.1rem 0 0.25rem;font-size:0.95rem;color:var(--ink);">هيكل باقات البيع المتكرر الجاهز لعرضه على العميل:</h4>
+        <div class="tiers-grid">
+          <div class="tier-box">
+            <h4>1. باقة الانطلاق السريع</h4>
+            <span class="badge b-teal">تسليم خلال 48 ساعة</span>
+            <ul>
+              <li>النواة الثابتة + 12 لون هوية</li>
+              <li>رفع 8 أقسام + 20 منتجاً</li>
+              <li>بوابة التحويل البنكي + السياسات</li>
+            </ul>
+          </div>
+          <div class="tier-box" style="border-color:var(--accent-bright);background:var(--accent-soft);">
+            <h4>2. باقة المتجر الاحترافي</h4>
+            <span class="badge b-rose">الأكثر مبيعاً</span>
+            <ul>
+              <li>كل مزايا الانطلاق + عملتين حيّتين</li>
+              <li>حقول التخصيص/الهدايا + واتساب</li>
+              <li>تقرير مقارنة بصري + تدريب التسليم</li>
+            </ul>
+          </div>
+          <div class="tier-box">
+            <h4>3. باقة الرعاية الشهرية</h4>
+            <span class="badge b-indigo">دخل شهري متكرر</span>
+            <ul>
+              <li>تحديثات WP/WC الآمنة شهرياً</li>
+              <li>نسخ احتياطي وفحص تقارير النظام</li>
+              <li>تعديلات موسمية سريعة في سنيبت 3</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== 4. EVENTS =====
+    document.querySelectorAll("#factoryTabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.tab = b.dataset.tab;
+        renderTabs();
+      });
+    });
+
+    document.querySelectorAll("#factorySvg .f-block").forEach(g => {
+      g.addEventListener("click", () => {
+        state.block = g.dataset.fid;
+        renderBlueprint();
+      });
+    });
+
+    document.querySelectorAll("#lessonFilters .chip-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.lcat = b.dataset.lcat;
+        renderLessons();
+      });
+    });
+
+    // Init
+    renderTabs();
+    renderBlueprint();
+    renderPipeline();
+    renderLessons();
+    renderNiches();
+  </script>
+</body>
+</html>

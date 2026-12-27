@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خريطة النظام ومعمارية البناء الكاملة — System Map · سنيوريتا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B1120;
+      --bg-grid: rgba(148, 163, 184, 0.06);
+      --panel: #111A2E;
+      --panel-2: #17233B;
+      --border: #263554;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --rose: #F472B6;
+      --rose-bg: rgba(244, 114, 182, 0.14);
+      --sky: #38BDF8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --emerald: #34D399;
+      --emerald-bg: rgba(52, 211, 153, 0.14);
+      --amber: #FBBF24;
+      --amber-bg: rgba(251, 191, 36, 0.14);
+      --violet: #A78BFA;
+      --violet-bg: rgba(167, 139, 250, 0.14);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      background: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #F472B6, #38BDF8);
+      color: #0B1120;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .env-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .env-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--sky);
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .nav-bar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 0.9rem 1.1rem;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active {
+      color: var(--rose);
+      border-bottom-color: var(--rose);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.4rem 1.25rem 3.5rem;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeUp 0.2s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .toolbar h2 {
+      margin: 0 0 0.15rem;
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .toolbar p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn:hover { border-color: var(--sky); color: var(--ink); }
+    .pill-btn.active {
+      background: var(--sky);
+      color: #0B1120;
+      border-color: var(--sky);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--panel);
+    }
+
+    .zoom-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+    }
+
+    .zoom-btn.active {
+      background: var(--rose);
+      color: #0B1120;
+    }
+
+    /* Main Split Layout */
+    .map-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+    }
+
+    .svg-viewport {
+      width: 100%;
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+
+    .svg-scaler {
+      transform-origin: top right;
+      transition: transform 0.2s ease;
+    }
+
+    svg.sys-svg {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+      direction: rtl;
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .arch-block {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .arch-block:hover rect.box {
+      stroke-width: 2.6;
+    }
+
+    .arch-block.dimmed {
+      opacity: 0.22;
+    }
+
+    .arch-link {
+      transition: opacity 0.2s ease, stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .arch-link.dimmed { opacity: 0.12; }
+    .arch-link.active { opacity: 1; stroke-width: 2.8; }
+
+    /* Inspector */
+    .badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .b-rose { background: var(--rose-bg); color: var(--rose); }
+    .b-sky { background: var(--sky-bg); color: var(--sky); }
+    .b-emerald { background: var(--emerald-bg); color: var(--emerald); }
+    .b-amber { background: var(--amber-bg); color: var(--amber); }
+    .b-violet { background: var(--violet-bg); color: var(--violet); }
+
+    .insp-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .insp-head h3 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+      margin: 0.85rem 0;
+    }
+
+    .spec-cell {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .spec-cell span.lbl {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .spec-cell span.val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .insp-sec {
+      margin-top: 0.9rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .insp-sec h4 {
+      margin: 0 0 0.45rem;
+      font-size: 0.86rem;
+      color: var(--sky);
+    }
+
+    .insp-sec ul {
+      margin: 0;
+      padding-right: 1.1rem;
+      font-size: 0.86rem;
+      color: #CBD5E1;
+    }
+
+    .insp-sec li { margin-bottom: 0.28rem; }
+
+    .code-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      background: #0B1120;
+      border: 1px solid var(--border);
+      color: var(--amber);
+      padding: 0.14rem 0.45rem;
+      border-radius: 6px;
+      direction: ltr;
+      margin: 0.15rem;
+    }
+
+    /* Build Pipeline & Simulator */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--sky);
+      border-radius: 12px;
+      padding: 0.95rem;
+    }
+
+    .stage-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sky);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .stage-card h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .stage-card p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(250px, 0.95fr) minmax(0, 1.45fr);
+      gap: 1.15rem;
+      align-items: start;
+    }
+
+    .sim-btn {
+      appearance: none;
+      width: 100%;
+      text-align: right;
+      font-family: inherit;
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      color: var(--ink);
+      border-radius: 11px;
+      padding: 0.75rem 0.95rem;
+      margin-bottom: 0.55rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover { border-color: var(--rose); }
+    .sim-btn.active {
+      border-color: var(--rose);
+      background: var(--rose-bg);
+    }
+
+    .pkg-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+      margin: 0.85rem 0;
+    }
+
+    .pkg-box {
+      border: 1.5px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 0.75rem;
+      opacity: 0.42;
+      transition: all 0.2s ease;
+    }
+
+    .pkg-box.target {
+      opacity: 1;
+      border-color: var(--emerald);
+      background: var(--emerald-bg);
+    }
+
+    .pkg-box strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .pkg-box span {
+      font-size: 0.78rem;
+      color: #CBD5E1;
+    }
+
+    /* Timeline & Schema */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .t-step {
+      appearance: none;
+      text-align: right;
+      font-family: inherit;
+      background: var(--panel-2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0.75rem;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .t-step:hover { border-color: var(--sky); }
+    .t-step.active {
+      border-color: var(--sky);
+      background: var(--sky-bg);
+    }
+
+    .t-step .t-idx {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--sky);
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .t-step .t-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1.15rem;
+    }
+
+    .schema-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.95rem;
+    }
+
+    .schema-card h4 {
+      margin: 0 0 0.3rem;
+      font-size: 0.94rem;
+      color: var(--emerald);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .schema-card p {
+      margin: 0 0 0.5rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .map-grid, .sim-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .pkg-matrix, .spec-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">SYS</div>
+        <div>
+          <h1>خريطة النظام ومعمارية البناء الكاملة — System Map</h1>
+          <p>المخطط الهندسي الشامل لمتجر سنيوريتا (fortunateair.s6-tastewp.com) · الطبقات، الإقلاع، البناء، وقواعد البيانات</p>
+        </div>
+      </div>
+      <div class="env-tags">
+        <span class="env-tag">Nginx 3.0 · OpenSSL 3.0</span>
+        <span class="env-tag">PHP 8.5.12 · MySQL 8.0.46</span>
+        <span class="env-tag">WP 7.2 · WC 11.4.1 HPOS</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="أوضاع خريطة النظام">
+    <div class="nav-inner" id="sysTabs">
+      <button type="button" class="tab-btn active" data-view="sysmap">1. خريطة النظام الكاملة (6 طبقات)</button>
+      <button type="button" class="tab-btn" data-view="build">2. معمارية البناء والنشر والترقيع</button>
+      <button type="button" class="tab-btn" data-view="boot">3. تسلسل الإقلاع ومخطط البيانات</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- VIEW 1: FULL 6-LAYER SYSTEM MAP -->
+    <section id="view-sysmap" class="view active">
+      <div class="toolbar">
+        <div>
+          <h2>المعمارية الكاملة للنظام من المتصفح حتى قاعدة البيانات</h2>
+          <p>اختر وضع التركيز أو اضغط على أي كتلة معمارية لفحص بروتوكولها، أولوية تحميلها، ومجال تأثيرها.</p>
+        </div>
+        <div class="controls-row">
+          <div id="focusFilters" class="controls-row">
+            <button type="button" class="pill-btn active" data-focus="all">الكل</button>
+            <button type="button" class="pill-btn" data-focus="request">مسار الطلب</button>
+            <button type="button" class="pill-btn" data-focus="security">الحماية والأمان</button>
+            <button type="button" class="pill-btn" data-focus="data">البيانات والتخزين</button>
+          </div>
+          <div class="zoom-group" id="zoomControls">
+            <button type="button" class="zoom-btn" data-zoom="0.88">88%</button>
+            <button type="button" class="zoom-btn active" data-zoom="1">100%</button>
+            <button type="button" class="zoom-btn" data-zoom="1.12">112%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-grid">
+        <div class="card">
+          <div class="svg-viewport">
+            <div class="svg-scaler" id="svgScaler">
+              <svg class="sys-svg" id="sysSvg" viewBox="0 0 920 620" role="img" aria-label="خريطة النظام الكاملة ذات الست طبقات لمتجر سنيوريتا">
+                <defs>
+                  <marker id="m-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#38BDF8"/>
+                  </marker>
+                  <marker id="m-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#F472B6"/>
+                  </marker>
+                  <marker id="m-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 8 5 L 0 9 z" fill="#34D399"/>
+                  </marker>
+                </defs>
+
+                <!-- Layer Swimlanes (Right Rail Labels inside x=775..908) -->
+                <g fill="#162138" stroke="#243352" stroke-width="1">
+                  <rect x="14" y="14" width="748" height="82" rx="10"/>
+                  <rect x="14" y="110" width="748" height="86" rx="10"/>
+                  <rect x="14" y="210" width="748" height="100" rx="10"/>
+                  <rect x="14" y="324" width="748" height="88" rx="10"/>
+                  <rect x="14" y="426" width="748" height="86" rx="10"/>
+                  <rect x="14" y="526" width="748" height="80" rx="10"/>
+                </g>
+
+                <g font-size="12.5" font-weight="800" fill="#94A3B8">
+                  <text x="905" y="58" text-anchor="start">L1 · الشبكة والعميل</text>
+                  <text x="905" y="156" text-anchor="start">L2 · ووردبريس والقالب</text>
+                  <text x="905" y="264" text-anchor="start">L3 · حزم سنيوريتا (4)</text>
+                  <text x="905" y="372" text-anchor="start">L4 · محرك التجارة</text>
+                  <text x="905" y="472" text-anchor="start">L5 · الأمان والبيانات</text>
+                  <text x="905" y="570" text-anchor="start">L6 · البناء والطوارئ</text>
+                </g>
+
+                <!-- Vertical / Cross-Layer Connectors -->
+                <g id="sysLinks">
+                  <line class="arch-link" data-tags="request,security" x1="590" y1="84" x2="590" y2="122" stroke="#38BDF8" stroke-width="2" marker-end="url(#m-sky)"/>
+                  <line class="arch-link" data-tags="request" x1="250" y1="84" x2="250" y2="122" stroke="#38BDF8" stroke-width="2" marker-end="url(#m-sky)"/>
+                  <line class="arch-link" data-tags="request" x1="550" y1="184" x2="550" y2="224" stroke="#F472B6" stroke-width="2" marker-end="url(#m-rose)"/>
+                  <line class="arch-link" data-tags="request" x1="380" y1="184" x2="380" y2="224" stroke="#F472B6" stroke-width="2" marker-end="url(#m-rose)"/>
+                  <line class="arch-link" data-tags="request" x1="210" y1="184" x2="210" y2="224" stroke="#F472B6" stroke-width="2" marker-end="url(#m-rose)"/>
+                  <line class="arch-link" data-tags="request,data" x1="470" y1="298" x2="470" y2="338" stroke="#34D399" stroke-width="2" marker-end="url(#m-em)"/>
+                  <line class="arch-link" data-tags="request,data" x1="280" y1="298" x2="280" y2="338" stroke="#34D399" stroke-width="2" marker-end="url(#m-em)"/>
+                  <line class="arch-link" data-tags="data,security" x1="520" y1="400" x2="520" y2="438" stroke="#34D399" stroke-width="2" marker-end="url(#m-em)"/>
+                  <line class="arch-link" data-tags="security,data" x1="220" y1="400" x2="220" y2="438" stroke="#38BDF8" stroke-width="2" marker-end="url(#m-sky)"/>
+                  <line class="arch-link" data-tags="data" x1="388" y1="500" x2="388" y2="536" stroke="#94A3B8" stroke-width="1.8" stroke-dasharray="4,3"/>
+                </g>
+
+                <!-- L1 Blocks -->
+                <g class="arch-block" data-id="edge" data-tags="request,security">
+                  <rect class="box" x="420" y="26" width="324" height="58" rx="9" fill="#0F2942" stroke="#38BDF8" stroke-width="1.8"/>
+                  <text x="582" y="51" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">HTTPS/TLS + خادم TasteWP-S6 Nginx 3.0</text>
+                  <text x="582" y="71" text-anchor="middle" font-size="11.5" fill="#94A3B8">OpenSSL 3.0.13 · GZip · ضغط واستقبال الطلبات</text>
+                </g>
+                <g class="arch-block" data-id="browser" data-tags="request">
+                  <rect class="box" x="32" y="26" width="368" height="58" rx="9" fill="#1F1635" stroke="#A78BFA" stroke-width="1.8"/>
+                  <text x="216" y="51" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">متصفح العميلة (RTL عربي + خط Tajawal محلي)</text>
+                  <text x="216" y="71" text-anchor="middle" font-size="11.5" fill="#94A3B8">0px انزلاق أفقي · عملة YER/SAR · المفضلة · AJAX</text>
+                </g>
+
+                <!-- L2 Blocks -->
+                <g class="arch-block" data-id="wp_core" data-tags="request,security">
+                  <rect class="box" x="404" y="124" width="340" height="60" rx="9" fill="#172540" stroke="#38BDF8" stroke-width="1.8"/>
+                  <text x="574" y="150" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">نواة ووردبريس 7.2 + PHP 8.5.12</text>
+                  <text x="574" y="170" text-anchor="middle" font-size="11.5" fill="#94A3B8">WP Cron · Memory 256MB · Code Snippets Engine</text>
+                </g>
+                <g class="arch-block" data-id="gp_theme" data-tags="request">
+                  <rect class="box" x="32" y="124" width="352" height="60" rx="9" fill="#172540" stroke="#64748B" stroke-width="1.8"/>
+                  <text x="208" y="150" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">قالب GeneratePress 3.6.1 (الهيكل المضيف)</text>
+                  <text x="208" y="170" text-anchor="middle" font-size="11.5" fill="#94A3B8">generate_header · generate_after_header · before_footer</text>
+                </g>
+
+                <!-- L3 Blocks (The 4 Senorita Packages) -->
+                <g class="arch-block" data-id="pkg_assets" data-tags="request">
+                  <rect class="box" x="576" y="226" width="168" height="72" rx="9" fill="#2A1F12" stroke="#FBBF24" stroke-width="1.8"/>
+                  <text x="660" y="252" text-anchor="middle" font-size="13" font-weight="800" fill="#FBBF24">إضافة الأصول RC10.4</text>
+                  <text x="660" y="272" text-anchor="middle" font-size="11" fill="#E2E8F0">14 CSS · 10 JS</text>
+                  <text x="660" y="288" text-anchor="middle" font-size="11" fill="#94A3B8">8 خطوط · 9 صور</text>
+                </g>
+                <g class="arch-block" data-id="pkg_s1" data-tags="request,security,data">
+                  <rect class="box" x="394" y="226" width="170" height="72" rx="9" fill="#2E1428" stroke="#F472B6" stroke-width="2"/>
+                  <text x="479" y="252" text-anchor="middle" font-size="13" font-weight="800" fill="#F472B6">سنيبت 1 · RC10.7.1</text>
+                  <text x="479" y="272" text-anchor="middle" font-size="11" fill="#E2E8F0">النواة والواجهة (351 دالة)</text>
+                  <text x="479" y="288" text-anchor="middle" font-size="11" fill="#94A3B8">[senorita_home] · REST</text>
+                </g>
+                <g class="arch-block" data-id="pkg_s2" data-tags="request,security,data">
+                  <rect class="box" x="212" y="226" width="170" height="72" rx="9" fill="#1C193E" stroke="#A78BFA" stroke-width="2"/>
+                  <text x="297" y="252" text-anchor="middle" font-size="13" font-weight="800" fill="#A78BFA">سنيبت 2 · RC10.5</text>
+                  <text x="297" y="272" text-anchor="middle" font-size="11" fill="#E2E8F0">الدفع والتطريز (110 دالة)</text>
+                  <text x="297" y="288" text-anchor="middle" font-size="11" fill="#94A3B8">الكريمي · AJAX · السياسات</text>
+                </g>
+                <g class="arch-block" data-id="pkg_s3" data-tags="request">
+                  <rect class="box" x="32" y="226" width="168" height="72" rx="9" fill="#0F2B24" stroke="#34D399" stroke-width="1.8"/>
+                  <text x="116" y="252" text-anchor="middle" font-size="13" font-weight="800" fill="#34D399">سنيبت 3 · RC10.7</text>
+                  <text x="116" y="272" text-anchor="middle" font-size="11" fill="#E2E8F0">الهوية البصرية (0 دوال)</text>
+                  <text x="116" y="288" text-anchor="middle" font-size="11" fill="#94A3B8">ألوان سنيوريتا · الجوال</text>
+                </g>
+
+                <!-- L4 Blocks (WooCommerce) -->
+                <g class="arch-block" data-id="wc_engine" data-tags="request,data">
+                  <rect class="box" x="394" y="338" width="350" height="62" rx="9" fill="#162A3E" stroke="#38BDF8" stroke-width="1.8"/>
+                  <text x="569" y="364" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">WooCommerce 11.4.1 (صفحات كلاسيكية + HPOS)</text>
+                  <text x="569" y="384" text-anchor="middle" font-size="11.5" fill="#94A3B8">السلة · الدفع · حسابي · التقييمات (#reviews) · الكتالوج</text>
+                </g>
+                <g class="arch-block" data-id="wc_sched" data-tags="data,request">
+                  <rect class="box" x="32" y="338" width="346" height="62" rx="9" fill="#162A3E" stroke="#34D399" stroke-width="1.8"/>
+                  <text x="205" y="364" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F1F5F9">Action Scheduler 4.2 + بوابة الكريمي/جيب</text>
+                  <text x="205" y="384" text-anchor="middle" font-size="11.5" fill="#94A3B8">مهام الخلفية · مهلة 12 ساعة للحوالة · سجل التدقيق</text>
+                </g>
+
+                <!-- L5 Blocks (Security + Database) -->
+                <g class="arch-block" data-id="db_layer" data-tags="data">
+                  <rect class="box" x="394" y="440" width="350" height="60" rx="9" fill="#0F2B24" stroke="#34D399" stroke-width="1.8"/>
+                  <text x="569" y="465" text-anchor="middle" font-size="13.5" font-weight="800" fill="#34D399">MySQL 8.0.46 (9.20 MB) — InnoDB + HPOS</text>
+                  <text x="569" y="485" text-anchor="middle" font-size="11.5" fill="#CBD5E1">wp_wc_orders · wp_snippets · wp_options · wp_comments</text>
+                </g>
+                <g class="arch-block" data-id="sec_layer" data-tags="security,data">
+                  <rect class="box" x="32" y="440" width="346" height="60" rx="9" fill="#2A1724" stroke="#F472B6" stroke-width="1.8"/>
+                  <text x="205" y="465" text-anchor="middle" font-size="13.5" font-weight="800" fill="#F472B6">بوابات الأمان ومنع التلاعب</text>
+                  <text x="205" y="485" text-anchor="middle" font-size="11.5" fill="#CBD5E1">wp_snr_rate_limits · Store API Guard · Nonce · منع تكرار المرجع</text>
+                </g>
+
+                <!-- L6 Block (Build & Safe Mode) -->
+                <g class="arch-block" data-id="build_ops" data-tags="security,data,request">
+                  <rect class="box" x="32" y="538" width="712" height="56" rx="9" fill="#1A2236" stroke="#FBBF24" stroke-width="1.8" stroke-dasharray="6,3"/>
+                  <text x="388" y="562" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FBBF24">طبقة البناء والنشر الجراحي والاسترداد الآمن (Build &amp; Rollback)</text>
+                  <text x="388" y="582" text-anchor="middle" font-size="11.5" fill="#CBD5E1">قاعدة 3 سنيبتات + 1 ZIP · ترقيع انتقائي (Patch) · إنقاذ فوري عبر ?snippets-safe-mode=1</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card" id="sysInspector" aria-live="polite"></aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: BUILD & RELEASE PIPELINE -->
+    <section id="view-build" class="view">
+      <div class="toolbar">
+        <div>
+          <h2>معمارية البناء والنشر والترقيع الجراحي (Build &amp; Patch Pipeline)</h2>
+          <p>كيف يُبنى المشروع من وحدات المصدر إلى 4 حزم خفيفة، وكيف تختار الحزمة الأصغر والأكثر أماناً لأي تحديث مستقبلي.</p>
+        </div>
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="stage-card">
+          <span class="stage-num">المرحلة 01 · التطوير المعياري</span>
+          <h3>فصل المسؤوليات (Separation)</h3>
+          <p>يُفصل التصميم البصري (S3) عن النواة (S1) وعن الماليات والتطريز (S2) وعن الملفات الثقيلة (Assets ZIP) لمنع تضخم وتشابك الكود.</p>
+        </div>
+        <div class="stage-card" style="border-top-color:var(--rose);">
+          <span class="stage-num" style="color:var(--rose);">المرحلة 02 · التجميع والفحص</span>
+          <h3>قاعدة الحزم الأربع الصارمة</h3>
+          <p>توليد ملف manifest.json ببصمات الملفات، فحص توافق PHP 8.5، والتأكد من عدم إضافة أي سنيبت رابع يسبب تعارضاً.</p>
+        </div>
+        <div class="stage-card" style="border-top-color:var(--violet);">
+          <span class="stage-num" style="color:var(--violet);">المرحلة 03 · النشر الجراحي</span>
+          <h3>ترقيع مستهدف (Targeted Patch)</h3>
+          <p>عند التحديث لا تعيد رفع المتجر كاملاً؛ بل تستبدل فقط السنيبت المعني (مثل RC10.7.1 للسنيبت 1 فقط) مع الحفاظ على البيانات.</p>
+        </div>
+        <div class="stage-card" style="border-top-color:var(--emerald);">
+          <span class="stage-num" style="color:var(--emerald);">المرحلة 04 · التحقق والاسترداد</span>
+          <h3>فحص حي + وضع الأمان</h3>
+          <p>اختبار الرئيسية والسلة والدفع وتقرير النظام؛ وفي حال أي خطأ طارئ، يوقف ?snippets-safe-mode=1 السنيبتات فوراً للاستعادة.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 0.25rem;font-size:1.1rem;">محاكي قرار التحديث: اختر نوع التعديل الذي تريده مستقبلاً</h3>
+        <p style="margin:0 0 1rem;font-size:0.86rem;color:var(--muted);">سيضيء النظام باللون الأخضر الحزمة الدقيقة التي تحتاج تعديلها فقط دون لمس البقية:</p>
+
+        <div class="sim-grid">
+          <div id="simButtons"></div>
+          <div id="simResult" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: BOOT TIMELINE & DATABASE SCHEMA -->
+    <section id="view-boot" class="view">
+      <div class="toolbar">
+        <div>
+          <h2>تسلسل تنفيذ الطلب (Request Lifecycle) ومخطط قاعدة البيانات</h2>
+          <p>اضغط على أي مرحلة لترى بالترتيب الزمني الدقيق كيف يبني السيرفر صفحة المتجر في أجزاء من الثانية.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.25rem;">
+        <h3 style="margin:0 0 0.75rem;font-size:1.05rem;color:var(--sky);">الخط الزمني لإقلاع صفحة واحدة في متجر سنيوريتا (من النقرة حتى الظهور)</h3>
+        <div class="timeline-grid" id="bootTimeline"></div>
+        <div id="bootDetail" class="card" style="background:var(--panel-2);border-right:4px solid var(--sky);" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;">
+          <div>
+            <h3 style="margin:0 0 0.2rem;font-size:1.05rem;color:var(--emerald);">خريطة قاعدة البيانات وخيارات النظام (MySQL 8.0 · 9.20 MB)</h3>
+            <p style="margin:0;font-size:0.85rem;color:var(--muted);">كل جدول ومفتاح ربطه المنطقي داخل قاعدة البيانات الفعلية للمشروع.</p>
+          </div>
+          <span class="badge b-emerald">محرك InnoDB + HPOS نشط</span>
+        </div>
+        <div class="schema-grid" id="schemaGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ===== DATA =====
+    const SYS_BLOCKS = {
+      edge: {
+        title: "الشبكة وخادم Nginx (L1)",
+        badge: "بوابة الدخول",
+        bClass: "b-sky",
+        specs: [{ l: "الخادم", v: "TasteWP-S6 Nginx 3.0" }, { l: "التشفير", v: "HTTPS / OpenSSL 3.0.13" }],
+        summary: "يستقبل طلب العميلة المشفّر، يضغط الاستجابة عبر GZip لتسريع الجوال، ويمرّر طلبات PHP إلى المحرك.",
+        points: ["يضمن اتصالاً آمناً لرفع إيصالات التحويل البنكي دون تحذيرات متصفح.", "يخدم ملفات CSS/JS/WOFF2 الثابتة من إضافة الأصول مباشرة بأقصى سرعة."],
+        codes: ["HTTPS 443", "GZip ON", "Max Upload 60MB"]
+      },
+      browser: {
+        title: "متصفح العميلة وطبقة RTL (L1)",
+        badge: "تجربة المستخدم",
+        bClass: "b-violet",
+        specs: [{ l: "الخط العربي", v: "Tajawal WOFF2 محلي" }, { l: "التوافق", v: "RTL · 0px Overflow" }],
+        summary: "يعرض واجهة سنيوريتا ويشغّل 10 ملفات JS تفاعلية خفيفة للعملة والمفضلة والدرج الجانبي ورفع الإيصال.",
+        points: ["لا يطلب خطوطاً من خوادم خارجية، فينعدم تأخر أو تشوّه الحروف العربية.", "يحفظ تفضيلات العملة والمفضلة لتجربة تصفح فورية."],
+        codes: ["dir='rtl'", "snr-display-money.js", "snr-rc6-interactions.js"]
+      },
+      wp_core: {
+        title: "نواة ووردبريس 7.2 + PHP 8.5 (L2)",
+        badge: "بيئة التشغيل",
+        bClass: "b-sky",
+        specs: [{ l: "الإصدار", v: "WP 7.2 · PHP 8.5.12" }, { l: "الذاكرة", v: "256 MB · Cron نشط" }],
+        summary: "يدير الإقلاع، الصلاحيات، الروابط الدائمة، المهام المجدولة (WP Cron)، ومحرك Code Snippets.",
+        points: ["البيئة مضبوطة على وضع الإنتاج (Production) مع سجل أخطاء نظيف.", "يدعم 5000 متغير إدخال (max_input_vars) لمنع انقطاع النماذج الكبيرة."],
+        codes: ["WP_ENVIRONMENT=production", "PHP 8.5.12", "WP Cron ✔"]
+      },
+      gp_theme: {
+        title: "قالب GeneratePress 3.6.1 (L2)",
+        badge: "القالب المضيف",
+        bClass: "b-emerald",
+        specs: [{ l: "الوظيفة", v: "قالب خفيف + نقاط حقن" }, { l: "تعديل الملفات", v: "0 (تحديث آمن 100%)" }],
+        summary: "يوفر هيكلاً فارغاً فائق السرعة يركّب عليه سنيبت 1 الهيدر المخصّص والفوتر دون تعديل ملفات القالب.",
+        points: ["يربط سنيبت 1 الهيدر عبر generate_header وأدوات الكتالوج عبر generate_after_header.", "يمكن تحديث القالب مستقبلاً دون ضياع أي تصميم."],
+        codes: ["generate_header", "generate_after_header", "generate_before_footer"]
+      },
+      pkg_assets: {
+        title: "إضافة الأصول Senorita Assets (L3)",
+        badge: "الحزمة 1 / 4",
+        bClass: "b-amber",
+        specs: [{ l: "الإصدار", v: "V1.9-RC10.4 (ZIP)" }, { l: "المحتوى", v: "14 CSS · 10 JS · 8 خطوط · 9 صور" }],
+        summary: "إضافة مرافقة تحفظ كل الملفات الثابتة وتتحقق من سلامتها تلقائياً عبر manifest.json.",
+        points: ["توفّر دوال snr7_companion_asset و snr7_companion_media لسنيبت 1 و 2 و 3.", "تبقي قاعدة البيانات خفيفة وسريعة النسخ الاحتياطي."],
+        codes: ["senorita-rc7-assets.php", "manifest.json", "snr193_companion_integrity()"]
+      },
+      pkg_s1: {
+        title: "سنيبت 1 — النواة والواجهة (L3)",
+        badge: "الحزمة 2 / 4",
+        bClass: "b-rose",
+        specs: [{ l: "الإصدار", v: "RC10.7.1 (7,579 سطر)" }, { l: "الحجم الوظيفي", v: "351 دالة · 131 Action" }],
+        summary: "النواة الرئيسية للمتجر: الهيدر، الصفحة الرئيسية [senorita_home]، العملة، الشحن المجاني، السلة، ولوحة الإدارة.",
+        points: ["يضمن استخدام الصفحات الكلاسيكية للسلة والدفع وحسابي.", "يدير حماية الإغراق وتجديد جلسة الضيف كل 10 دقائق عبر REST."],
+        codes: ["[senorita_home]", "snr1_header()", "snr1_shipping_progress()", "snr1_store_api_guard()"]
+      },
+      pkg_s2: {
+        title: "سنيبت 2 — التطريز والدفع والسياسات (L3)",
+        badge: "الحزمة 3 / 4",
+        bClass: "b-violet",
+        specs: [{ l: "الإصدار", v: "RC10.5 (3,180 سطر)" }, { l: "الحجم الوظيفي", v: "110 دالة · 2 AJAX" }],
+        summary: "محرك العمليات الحساسة: بوابة الكريمي/جيب، رفع الإيصال، حقول التطريز، اعتماد التصميم، والسياسات والتقييمات.",
+        points: ["يمنع تكرار رقم الحوالة البنكية ويسجّل سجل تدقيق مالي لكل طلب.", "ينشر تلقائياً صفحتي الاسترجاع والخصوصية ويفعّل تقييمات النجوم."],
+        codes: ["snr_kuraimi_jaib", "wp_ajax_snr7_upload_receipt", "snr193_design_*", "snr105_policies_synced_v1"]
+      },
+      pkg_s3: {
+        title: "سنيبت 3 — الهوية البصرية (L3)",
+        badge: "الحزمة 4 / 4",
+        bClass: "b-emerald",
+        specs: [{ l: "الإصدار", v: "RC10.7 (7,296 سطر)" }, { l: "الدوال المنطقية", v: "0 (بصري 100%)" }],
+        summary: "طبقة الألوان والتجاوب: تحفظ هوية سنيوريتا الأصلية وتضبط البطاقات والجوال دون أي تأثير على منطق الدفع.",
+        points: ["الأكثر أماناً للتعديل المستقبلي عند تغيير الألوان أو المسافات.", "يفصل الشكل عن البرمجة بالكامل."],
+        codes: ["#EA7AB2", "#FDF2ED", "#3A2518", "body_class"]
+      },
+      wc_engine: {
+        title: "محرك WooCommerce 11.4.1 (L4)",
+        badge: "محرك التجارة",
+        bClass: "b-sky",
+        specs: [{ l: "النظام", v: "Classic + HPOS" }, { l: "الكيانات", v: "8 منتجات · 8 صفحات" }],
+        summary: "يدير الكتالوج، المخزون، الضرائب والشحن، السلة، الكوبونات، وحسابات العميلات.",
+        points: ["يعمل بالوضع الكلاسيكي المستقر في السلة والدفع لتوافق 100% مع الكريمي/جيب.", "يخزّن الطلبات في جداول HPOS السريعة."],
+        codes: ["wc_get_page_permalink()", "HPOS Orders", "#reviews"]
+      },
+      wc_sched: {
+        title: "Action Scheduler وبوابة الكريمي/جيب (L4)",
+        badge: "العمليات الخلفية",
+        bClass: "b-emerald",
+        specs: [{ l: "المجدول", v: "Action Scheduler 4.2.0" }, { l: "مهلة الحوالة", v: "12 ساعة" }],
+        summary: "يشغّل المهام المجدولة في الخلفية (تحديث الإحصائيات ومراقبة الطلبات غير المدفوعة) دون إبطاء تصفح العميلة.",
+        points: ["يفصل الدفع الرسمي (الكريمي وجيب) عن واتساب (للدعم والهدايا فقط).", "يتابع حالة الطلب عبر 5 مراحل واضحة للعميلة."],
+        codes: ["snr7_unpaid_cancel_hours=12", "snr7_payment_audit_append()"]
+      },
+      db_layer: {
+        title: "قاعدة البيانات MySQL 8.0.46 (L5)",
+        badge: "التخزين الدائم",
+        bClass: "b-emerald",
+        specs: [{ l: "الحجم الإجمالي", v: "9.20 MB (خفيف)" }, { l: "المحرك", v: "InnoDB" }],
+        summary: "تحفظ الطلبات، المنتجات، التقييمات، السنيبتات، وإعدادات المتجر بكفاءة عالية.",
+        points: ["جداول HPOS تفصل الطلبات عن المقالات لسرعة استعلام عالية مع نمو المتجر.", "تُحفظ السنيبتات الثلاثة في wp_snippets (5.52 MB)."],
+        codes: ["wp_wc_orders", "wp_snippets", "wp_options", "wp_comments"]
+      },
+      sec_layer: {
+        title: "بوابات الأمان ومنع التلاعب (L5)",
+        badge: "درع الحماية",
+        bClass: "b-rose",
+        specs: [{ l: "الحماية", v: "Rate Limit + Nonce" }, { l: "المالية", v: "منع تكرار المرجع" }],
+        summary: "طبقة دفاعية متعددة تمنع هجمات الإغراق، والطلبات المزيفة، وتكرار استخدام نفس إيصال التحويل.",
+        points: ["جدول wp_snr_rate_limits يقيّد الطلبات المفرطة تلقائياً.", "Store API Guard يمنع تجاوز شروط التطريز أو العملة عبر الواجهة البرمجية."],
+        codes: ["wp_snr_rate_limits", "snr1_store_api_guard", "snr7_transfer_ref_exists()"]
+      },
+      build_ops: {
+        title: "طبقة البناء والترقيع والاسترداد (L6)",
+        badge: "إدارة التغيير",
+        bClass: "b-amber",
+        specs: [{ l: "المعمارية", v: "3 Snippets + 1 ZIP" }, { l: "الإنقاذ", v: "Safe Mode فوري" }],
+        summary: "منهجية هندسية تسمح بتحديث أي جزء معزول دون إعادة بناء المتجر أو تعطيل المبيعات.",
+        points: ["النسخة الذهبية الحالية: RC10.4 ZIP + S1 RC10.7.1 + S2 RC10.5 + S3 RC10.7.", "أي خطأ برمجي طارئ يُعزل فوراً عبر ?snippets-safe-mode=1."],
+        codes: ["?snippets-safe-mode=1", "JSON Export/Import"]
+      }
+    };
+
+    const SIM_CASES = [
+      {
+        id: "sim_css",
+        label: "تعديل ألوان، مسافات، خطوط، أو مظهر الجوال",
+        targets: ["s3"],
+        badge: "ترقيع سنيبت 3 فقط",
+        note: "الأكثر أماناً: لا تحتاج لمس سنيبت 1 أو 2 أو إضافة الأصول. استورد ملف patch-s3-only.json فقط."
+      },
+      {
+        id: "sim_pay",
+        label: "تعديل منطق التحويل، رفع الإيصال، التطريز، أو السياسات",
+        targets: ["s2"],
+        badge: "ترقيع سنيبت 2 فقط",
+        note: "يخص العمليات المالية والتطريز فقط. اختبر إنشاء طلب تجريبي ورفع إيصال بعد التحديث."
+      },
+      {
+        id: "sim_home",
+        label: "تعديل أقسام الصفحة الرئيسية، الهيدر، أو العملة",
+        targets: ["s1", "s3"],
+        badge: "ترقيع سنيبت 1 (+ 3 إن تغيّر التنسيق)",
+        note: "إذا تغيّر الهيكل (HTML) في سنيبت 1، غالباً يرافقه ضبط تنسيق في سنيبت 3 (مثل تحديث RC10.7)."
+      },
+      {
+        id: "sim_assets",
+        label: "تحديث ملفات JS التفاعلية أو إضافة خطوط/صور محلية جديدة",
+        targets: ["zip"],
+        badge: "تحديث إضافة الأصول (ZIP)",
+        note: "يُرفع ملف ZIP جديد مع تحديث manifest.json؛ ويُختبر عدم وجود تحذير mismatch في لوحة التحكم."
+      },
+      {
+        id: "sim_content",
+        label: "تعديل المنتجات، الأسعار، المخزون، أو رقم واتساب",
+        targets: [],
+        badge: "لا يحتاج أي ترقيع برمجي!",
+        note: "كل هذه التغييرات تتم مباشرة من لوحة تحكم ووردبريس / ووكومرس خلال ثوانٍ دون لمس أي سنيبت."
+      }
+    ];
+
+    const BOOT_STEPS = [
+      { name: "1. استقبال Nginx", tech: "HTTPS → PHP-FPM", desc: "يصل طلب الزائرة إلى خادم TasteWP-S6 مشفراً عبر OpenSSL 3.0 ويُسلّم إلى محرك PHP 8.5.12." },
+      { name: "2. إقلاع ووردبريس", tech: "wp-settings.php → plugins_loaded", desc: "يحمّل ووردبريس 7.2 قاعدة البيانات ويشغّل الإضافات الأربع النشطة فقط (WooCommerce، Code Snippets، Senorita Assets)." },
+      { name: "3. فحص الأصول", tech: "senorita-rc7-assets.php", desc: "تتحقق إضافة الأصول RC10.4 من manifest.json وتجهّز مسارات الخطوط المحلية والـ CSS والـ JS." },
+      { name: "4. تحميل السنيبتات", tech: "S1 → S2 → S3", desc: "يسجّل سنيبت 1 النواة والهيدر والشورتكود، ويسجّل سنيبت 2 بوابة الكريمي/جيب وحقول التطريز، ويسجّل سنيبت 3 الهوية البصرية." },
+      { name: "5. جلب البيانات", tech: "HPOS + wp_options", desc: "يجلب ووكومرس المنتجات والأقسام والأسعار والسلة من MySQL، ويقرأ سنيبت 1 سعر الصرف وإعدادات المتجر." },
+      { name: "6. حقن الواجهة", tech: "generate_header + [senorita_home]", desc: "يرسم قالب GeneratePress الإطار ويحقن سنيبت 1 الهيدر والأقسام والرفوف وبانر الهدايا وشريط الثقة." },
+      { name: "7. تفعيل التفاعل", tech: "JS Modules + Tajawal WOFF2", desc: "يعرض المتصفح الصفحة بوضوح كامل ويشغّل ملفات JS للعملة والمفضلة والدرج الجانبي ورفع الإيصال." }
+    ];
+
+    const SCHEMAS = [
+      { table: "wp_wc_orders & meta", tag: "HPOS", desc: "الجدول الرئيسي للطلبات الحديثة ومعلومات العميلة وحالة الدفع والشحن.", keys: ["order_id", "payment_method=snr_kuraimi_jaib", "status"] },
+      { table: "snr7_transfer_table", tag: "مالي", desc: "يسجّل مراجع حوالات الكريمي وجيب لمنع تكرار الإيصالات وحفظ سجل التدقيق.", keys: ["transfer_ref (UNIQUE)", "order_id", "state"] },
+      { table: "wp_snr_rate_limits", tag: "أمان", desc: "يحمي المتجر والنماذج ونقاط الـ AJAX من الطلبات المفرطة والإغراق.", keys: ["ip_hash", "action_key", "hits"] },
+      { table: "wp_snippets", tag: "الكود", desc: "يحفظ السنيبتات الثلاثة النشطة (S1, S2, S3) معزولة عن ملفات القالب والنواة.", keys: ["id", "name", "active=1", "5.52 MB"] },
+      { table: "wp_options (snr_*)", tag: "إعدادات", desc: "يحفظ رقم الواتساب، سعر الصرف، مهلة الـ 12 ساعة، وعلامات تأسيس السياسات.", keys: ["snr_wa_number", "snr7_unpaid_cancel_hours", "snr105_policies_synced_v1"] },
+      { table: "wp_comments & meta", tag: "ثقة", desc: "يحفظ تقييمات النجوم الحقيقية للمنتجات المرتبطة مباشرة بقسم #reviews.", keys: ["comment_post_ID", "rating (1–5)", "verified"] }
+    ];
+
+    // ===== STATE =====
+    const state = {
+      view: "sysmap",
+      focus: "all",
+      zoom: 1,
+      selectedBlock: "pkg_s1",
+      simId: "sim_css",
+      bootStep: 0
+    };
+
+    // ===== RENDERERS =====
+    function renderViews() {
+      document.querySelectorAll("#sysTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + state.view));
+    }
+
+    function renderSysMap() {
+      document.querySelectorAll("#focusFilters .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.focus === state.focus));
+      document.querySelectorAll("#zoomControls .zoom-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.zoom) === state.zoom));
+      document.getElementById("svgScaler").style.transform = `scale(${state.zoom})`;
+
+      document.querySelectorAll("#sysSvg .arch-block").forEach(g => {
+        const tags = (g.dataset.tags || "").split(",");
+        const match = state.focus === "all" || tags.includes(state.focus);
+        const isSel = g.dataset.id === state.selectedBlock;
+        g.classList.toggle("dimmed", !match);
+        const rect = g.querySelector("rect.box");
+        if (rect) rect.setAttribute("stroke-width", isSel ? "3.2" : "1.8");
+      });
+
+      document.querySelectorAll("#sysLinks .arch-link").forEach(l => {
+        const tags = (l.dataset.tags || "").split(",");
+        const match = state.focus === "all" || tags.includes(state.focus);
+        l.classList.toggle("dimmed", !match);
+        l.classList.toggle("active", state.focus !== "all" && match);
+      });
+
+      const d = SYS_BLOCKS[state.selectedBlock];
+      document.getElementById("sysInspector").innerHTML = `
+        <div class="insp-head">
+          <h3>${d.title}</h3>
+          <span class="badge ${d.bClass}">${d.badge}</span>
+        </div>
+        <p style="margin:0;font-size:0.9rem;color:#CBD5E1;">${d.summary}</p>
+        <div class="spec-grid">
+          ${d.specs.map(s => `<div class="spec-cell"><span class="lbl">${s.l}</span><span class="val">${s.v}</span></div>`).join("")}
+        </div>
+        <div class="insp-sec">
+          <h4>التفاصيل الهندسية والتشغيلية</h4>
+          <ul>${d.points.map(p => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <div class="insp-sec">
+          <h4>المعرفات والبروتوكولات المرتبطة</h4>
+          <div>${d.codes.map(c => `<span class="code-chip">${c}</span>`).join("")}</div>
+        </div>
+      `;
+    }
+
+    function renderBuildSim() {
+      const btnWrap = document.getElementById("simButtons");
+      btnWrap.innerHTML = SIM_CASES.map(c => `
+        <button type="button" class="sim-btn ${c.id === state.simId ? "active" : ""}" data-sim="${c.id}">
+          <span style="font-weight:700;font-size:0.88rem;">${c.label}</span>
+          <span class="badge b-sky" style="font-size:0.7rem;">اختر</span>
+        </button>
+      `).join("");
+
+      btnWrap.querySelectorAll(".sim-btn").forEach(b => {
+        b.addEventListener("click", () => {
+          state.simId = b.dataset.sim;
+          renderBuildSim();
+        });
+      });
+
+      const cur = SIM_CASES.find(c => c.id === state.simId) || SIM_CASES[0];
+      const has = k => cur.targets.includes(k);
+      document.getElementById("simResult").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+          <strong style="font-size:1rem;">الحزمة المستهدفة للتحديث:</strong>
+          <span class="badge b-emerald">${cur.badge}</span>
+        </div>
+        <div class="pkg-matrix">
+          <div class="pkg-box ${has("zip") ? "target" : ""}">
+            <strong>إضافة الأصول (RC10.4 ZIP)</strong>
+            <span>ملفات CSS / JS / الخطوط / الصور المحلية</span>
+          </div>
+          <div class="pkg-box ${has("s1") ? "target" : ""}">
+            <strong>سنيبت 1 — النواة (RC10.7.1)</strong>
+            <span>الهيدر، الرئيسية، العملة، السلة، الإدارة</span>
+          </div>
+          <div class="pkg-box ${has("s2") ? "target" : ""}">
+            <strong>سنيبت 2 — العمليات (RC10.5)</strong>
+            <span>الكريمي وجيب، الإيصال، التطريز، السياسات</span>
+          </div>
+          <div class="pkg-box ${has("s3") ? "target" : ""}">
+            <strong>سنيبت 3 — الهوية (RC10.7)</strong>
+            <span>الألوان، المسافات، تناسق الجوال (بصري 100%)</span>
+          </div>
+        </div>
+        <div class="card" style="background:var(--panel-2);border-right:4px solid var(--emerald);padding:0.85rem 1rem;">
+          <p style="margin:0;font-size:0.88rem;color:#E2E8F0;"><strong>توصية النشر الآمن:</strong> ${cur.note}</p>
+        </div>
+      `;
+    }
+
+    function renderBootAndSchema() {
+      const tl = document.getElementById("bootTimeline");
+      tl.innerHTML = BOOT_STEPS.map((st, i) => `
+        <button type="button" class="t-step ${i === state.bootStep ? "active" : ""}" data-bidx="${i}">
+          <span class="t-idx">مرحلة 0${i + 1}</span>
+          <div class="t-name">${st.name}</div>
+        </button>
+      `).join("");
+
+      tl.querySelectorAll(".t-step").forEach(b => {
+        b.addEventListener("click", () => {
+          state.bootStep = Number(b.dataset.bidx);
+          renderBootAndSchema();
+        });
+      });
+
+      const cur = BOOT_STEPS[state.bootStep];
+      document.getElementById("bootDetail").innerHTML = `
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;margin-bottom:0.4rem;">
+          <strong style="font-size:1rem;">${cur.name}</strong>
+          <span class="code-chip">${cur.tech}</span>
+        </div>
+        <p style="margin:0;font-size:0.9rem;color:#CBD5E1;">${cur.desc}</p>
+      `;
+
+      document.getElementById("schemaGrid").innerHTML = SCHEMAS.map(s => `
+        <div class="schema-card">
+          <h4><span>${s.table}</span><span class="badge b-emerald">${s.tag}</span></h4>
+          <p>${s.desc}</p>
+          <div>${s.keys.map(k => `<span class="code-chip">${k}</span>`).join("")}</div>
+        </div>
+      `).join("");
+    }
+
+    // ===== EVENTS =====
+    document.querySelectorAll("#sysTabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.view = b.dataset.view;
+        renderViews();
+      });
+    });
+
+    document.querySelectorAll("#focusFilters .pill-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.focus = b.dataset.focus;
+        renderSysMap();
+      });
+    });
+
+    document.querySelectorAll("#zoomControls .zoom-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        state.zoom = Number(b.dataset.zoom);
+        renderSysMap();
+      });
+    });
+
+    document.querySelectorAll("#sysSvg .arch-block").forEach(g => {
+      g.addEventListener("click", () => {
+        state.selectedBlock = g.dataset.id;
+        renderSysMap();
+      });
+    });
+
+    // Init
+    renderViews();
+    renderSysMap();
+    renderBuildSim();
+    renderBootAndSchema();
+  </script>
+</body>
+</html>
