@@ -38,8 +38,15 @@ add_action('wp_body_open', static function () {
 }, 5);
 
 /* ------------------------------------------------------------------ *
- * 2. Floating WhatsApp button (context-aware message).
+ * 2. Floating WhatsApp button (context-aware message, single-instance).
  * ------------------------------------------------------------------ */
+add_filter('body_class', static function ($classes) {
+    if (rux_on('whatsapp') && !is_checkout() && rux_wa_url() !== '') {
+        $classes[] = 'rux-has-wa-float';
+    }
+    return $classes;
+});
+
 add_action('wp_footer', static function () {
     if (!rux_on('whatsapp') || is_checkout()) { return; }
     $msg = (string) rux_opt('wa_message', '');
@@ -48,7 +55,7 @@ add_action('wp_footer', static function () {
     }
     $url = rux_wa_url($msg);
     if ($url === '') { return; }
-    echo '<a class="rux-wa-float" href="' . esc_url($url) . '" target="_blank" rel="noopener noreferrer" aria-label="تواصلي معنا عبر واتساب">' . rux_icon('wa') . '<span class="rux-wa-label">مساعدة؟</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo '<a class="rux-wa-float" href="' . esc_url($url) . '" target="_blank" rel="noopener noreferrer" aria-label="تواصلي معنا عبر واتساب">' . rux_icon('wa') . '<span class="rux-wa-label">واتساب</span></a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }, 30);
 
 /* ------------------------------------------------------------------ *

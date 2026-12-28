@@ -46,6 +46,8 @@ function rux_home_gift_guide(): string {
 }
 
 function rux_home_picks(): string {
+    $counts = wp_count_posts('product');
+    if ((int) ($counts->publish ?? 0) <= 8) { return ''; }
     $sold = wc_get_products(array('status' => 'publish', 'limit' => 1, 'orderby' => 'popularity', 'return' => 'ids'));
     $has_sales = false;
     if ($sold) { $p = wc_get_product((int) $sold[0]); $has_sales = $p && (int) $p->get_total_sales() > 0; }
