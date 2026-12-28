@@ -41,8 +41,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-block-size: 40px;
-  padding: 6px 46px;
+  min-block-size: 44px;
+  padding: 6px 48px;
   background: var(--rux-ink);
   color: #fcfaf6;
   border-block-end: 1px solid rgba(232, 202, 143, 0.28);
@@ -74,21 +74,25 @@
 }
 .rux-announce-close {
   position: absolute;
-  inset-inline-start: 8px;
+  inset-inline-start: 2px;
   top: 50%;
   transform: translateY(-50%);
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: rgba(255, 255, 255, 0.82);
-  font-size: 20px;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 21px;
   line-height: 1;
   cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 .rux-announce-close:hover,
 .rux-announce-close:focus-visible {
@@ -102,8 +106,8 @@
 
 /* --------------------------------------------------------------------------
    2. Floating WhatsApp Concierge Button (Single Instance)
-   Suppresses duplicate engine .snr-wa-float and keeps a compact circular
-   button on mobile so it never blocks prices or Add-to-Cart buttons.
+   Sleek 46x46 circle at rest (mirrors back-to-top, zero content overlap);
+   smoothly reveals "واتساب" label on desktop hover/focus.
    -------------------------------------------------------------------------- */
 body.rux-has-wa-float .snr-wa-float,
 body.rux-has-wa-float a.snr-wa-float {
@@ -117,31 +121,55 @@ body.rux-has-wa-float a.snr-wa-float {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 0;
+  min-width: 46px;
   min-block-size: 46px;
-  padding: 0 15px;
+  height: 46px;
+  padding: 0 12px;
   border-radius: var(--rux-pill);
-  background: var(--rux-wa);
+  background: linear-gradient(135deg, #168344 0%, #0f6232 100%);
   color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 22px rgba(18, 110, 56, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 8px 22px rgba(15, 98, 50, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   font-size: 13.5px;
   font-weight: 700;
   text-decoration: none !important;
-  transition: transform 0.18s ease, background-color 0.18s ease, inset-block-end 0.2s ease;
-}
-.rux-wa-float:hover,
-.rux-wa-float:focus-visible {
-  background: var(--rux-wa-hover);
-  color: #ffffff !important;
-  transform: translateY(-2px);
+  transition: transform 0.2s ease, background-color 0.2s ease, padding 0.22s ease, gap 0.22s ease, box-shadow 0.2s ease;
 }
 .rux-wa-float .rux-ico {
   width: 22px;
   height: 22px;
+  flex: 0 0 auto;
+}
+.rux-wa-float .rux-wa-label {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transition: max-width 0.24s ease, opacity 0.2s ease;
+}
+.rux-wa-float:hover,
+.rux-wa-float:focus-visible {
+  background: linear-gradient(135deg, #12703a 0%, #0b4f27 100%);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(15, 98, 50, 0.34);
+}
+@media (min-width: 761px) {
+  .rux-wa-float:hover,
+  .rux-wa-float:focus-visible {
+    gap: 7px;
+    padding: 0 16px;
+  }
+  .rux-wa-float:hover .rux-wa-label,
+  .rux-wa-float:focus-visible .rux-wa-label {
+    max-width: 70px;
+    opacity: 1;
+  }
 }
 body.rux-sticky-atc-open .rux-wa-float {
-  inset-block-end: 84px;
+  inset-block-end: 86px;
 }
 @media (max-width: 760px) {
   .rux-wa-float {
@@ -341,38 +369,43 @@ body.rawnaq-flow .snr-home .rux-trust-strip {
 @media (max-width: 760px) {
   .rux-trust-strip {
     margin-block: 10px 14px;
-    padding: 8px 0;
+    padding: 4px 0;
     border-block: 0;
   }
   .rux-trust-strip ul {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    padding-inline: 2px;
-    scrollbar-width: none;
-  }
-  .rux-trust-strip ul::-webkit-scrollbar {
-    display: none;
+    padding: 0;
   }
   .rux-trust-strip li {
-    flex: 0 0 auto;
-    gap: 6px;
-    padding: 6px 11px;
-    border-radius: var(--rux-pill);
-    background: var(--rux-soft);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-inline-size: 0;
+    padding: 7px 10px;
+    border-radius: 12px;
+    background: var(--rux-paper);
     border: 1px solid var(--rux-line);
+    box-shadow: 0 2px 6px rgba(67, 14, 35, 0.04);
   }
   .rux-trust-strip .rux-ico {
     width: 15px;
     height: 15px;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    padding: 5px;
+    border-radius: 50%;
+    background: var(--rux-mint);
+    border: 1px solid rgba(198, 156, 83, 0.3);
+    color: var(--rux-ink);
+    flex: 0 0 auto;
   }
   .rux-trust-strip strong {
     font-size: 13px;
+    line-height: 1.25;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .rux-trust-strip span {
     display: none;
@@ -1007,18 +1040,149 @@ footer [aria-label*="روابط"] a {
     display: none !important;
   }
 
-  /* Product Cards: zero-shift reserved slot for clean "عرض السلة" link (no beige box, no 6px jump) */
+  /* Product Cards: modern frosted-glass heart circle + aligned frosted mint sale badge */
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card,
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card {
+    position: absolute !important;
+    inset: 5px auto auto 5px !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    z-index: 5 !important;
+  }
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card:not([hidden]),
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card:not([hidden]) {
+    display: grid !important;
+    place-items: center !important;
+  }
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph,
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph {
+    width: 36px !important;
+    height: 36px !important;
+    display: grid !important;
+    place-items: center !important;
+    border-radius: 50% !important;
+    font-size: 0 !important;
+    line-height: 0 !important;
+    background: rgba(255, 253, 249, 0.86) !important;
+    backdrop-filter: blur(10px) saturate(1.25) !important;
+    -webkit-backdrop-filter: blur(10px) saturate(1.25) !important;
+    border: 1px solid rgba(67, 14, 35, 0.12) !important;
+    box-shadow: 0 4px 12px rgba(42, 7, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    color: #430e23 !important;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+  }
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before,
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before {
+    content: "" !important;
+    display: block !important;
+    width: 17px !important;
+    height: 17px !important;
+    background: currentColor !important;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+  }
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph,
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph {
+    background: linear-gradient(135deg, #6d1839 0%, #430e23 100%) !important;
+    color: #ffffff !important;
+    border-color: rgba(232, 202, 143, 0.58) !important;
+    box-shadow: 0 6px 16px rgba(67, 14, 35, 0.28), 0 0 0 2px rgba(232, 202, 143, 0.32) !important;
+  }
+  body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph::before,
+  .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph::before {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+  }
+  @media (hover: hover) {
+    body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="false"]:hover .snr-fav-glyph,
+    .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="false"]:hover .snr-fav-glyph {
+      transform: scale(1.07) !important;
+      background: #ffffff !important;
+      color: #9e1846 !important;
+      border-color: rgba(158, 24, 70, 0.22) !important;
+      box-shadow: 0 6px 16px rgba(67, 14, 35, 0.16) !important;
+    }
+  }
+  body.rawnaq-flow ul.products li.product .onsale,
+  .snr-custom-header ul.products li.product .onsale {
+    inset: 10px 10px auto auto !important;
+    height: 26px !important;
+    padding: 0 10px !important;
+    border-radius: 999px !important;
+    background: rgba(220, 246, 234, 0.92) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(15, 59, 44, 0.1) !important;
+    box-shadow: 0 2px 8px rgba(15, 59, 44, 0.08) !important;
+    color: #0f3b2c !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+
+  /* Product Cards: modern pill CTAs + matching eye button + 0px shift on added state */
   body.rawnaq-flow ul.products li.product,
   .snr-custom-header ul.products li.product {
     position: relative !important;
-    padding-block-end: 26px !important;
+    box-sizing: border-box !important;
+    padding-block-end: 30px !important;
+  }
+  body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button,
+  .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button {
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, #52122b 0%, #3a0b1e 100%) !important;
+    border: 0 !important;
+    box-sizing: border-box !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    box-shadow: 0 4px 12px rgba(67, 14, 35, 0.15) !important;
+    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
+  }
+  body.rawnaq-flow ul.products li.product:has(> a.button) > .m30-quicklook-btn,
+  .snr-custom-header ul.products li.product:has(> a.button) > .m30-quicklook-btn {
+    border-radius: 999px !important;
+    box-sizing: border-box !important;
+    height: 46px !important;
+    min-height: 46px !important;
+    background: #faf5f0 !important;
+    border: 1px solid rgba(67, 14, 35, 0.13) !important;
+    box-shadow: 0 2px 6px rgba(42, 7, 21, 0.05) !important;
+    color: #430e23 !important;
+    transition: transform 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+  }
+  body.rawnaq-flow ul.products li.product .m30-quicklook-btn svg,
+  .snr-custom-header ul.products li.product .m30-quicklook-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+    stroke-width: 1.75 !important;
+  }
+  @media (hover: hover) {
+    body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button:hover,
+    .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button:hover {
+      background: linear-gradient(135deg, #6d1839 0%, #4b1027 100%) !important;
+      box-shadow: 0 6px 16px rgba(67, 14, 35, 0.24) !important;
+      transform: translateY(-1px) !important;
+    }
+    body.rawnaq-flow ul.products li.product:has(> a.button) > .m30-quicklook-btn:hover,
+    .snr-custom-header ul.products li.product:has(> a.button) > .m30-quicklook-btn:hover {
+      background: #e3f5ed !important;
+      border-color: #a9dec7 !important;
+      color: #124031 !important;
+      transform: translateY(-1px) !important;
+    }
   }
   body.rawnaq-flow ul.products li.product a.added_to_cart,
   .snr-custom-header ul.products li.product a.added_to_cart,
   .woocommerce ul.products li.product a.added_to_cart {
     position: absolute !important;
     inset-inline: 0 !important;
-    inset-block-end: 0 !important;
+    inset-block-end: 4px !important;
     grid-area: auto !important;
     background: transparent !important;
     border: 0 !important;
@@ -1046,9 +1210,54 @@ footer [aria-label*="روابط"] a {
   }
   body.rawnaq-flow ul.products li.product a.button.added,
   .snr-custom-header ul.products li.product a.button.added {
-    background: var(--rux-mint-strong) !important;
-    border-color: var(--rux-mint-strong) !important;
-    color: var(--rux-mint-ink) !important;
+    background: #dcf6ea !important;
+    border: 0 !important;
+    box-shadow: inset 0 0 0 1.5px #96dbbe !important;
+    color: #0f3b2c !important;
+  }
+
+  /* Exact Integer Carousel Tracks (Zero sliced hearts or quick-view eye buttons) */
+  :is(.woocommerce, .woocommerce-page, .snr-home) :is(.snr-recent ul.products, .single-product .related ul.products.snr-product-rail) {
+    padding: 8px 0 14px !important;
+    scroll-padding-inline: 0 !important;
+    box-sizing: border-box !important;
+    gap: 18px !important;
+    grid-auto-columns: calc((100% - 54px) / 4) !important;
+  }
+  @media (max-width: 1023px) {
+    :is(.woocommerce, .woocommerce-page, .snr-home) :is(.snr-recent ul.products, .single-product .related ul.products.snr-product-rail) {
+      gap: 14px !important;
+      grid-auto-columns: calc((100% - 28px) / 3) !important;
+    }
+  }
+  @media (max-width: 640px) {
+    :is(.woocommerce, .woocommerce-page, .snr-home) :is(.snr-recent ul.products, .single-product .related ul.products.snr-product-rail) {
+      gap: 10px !important;
+      grid-auto-columns: calc((100% - 10px) / 2) !important;
+    }
+  }
+
+  /* Modern Carousel Navigation Arrows */
+  .snr-rail-btn,
+  .snr-rail-controls button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(67, 14, 35, 0.14) !important;
+    box-shadow: 0 2px 8px rgba(42, 7, 21, 0.06) !important;
+    color: #430e23 !important;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.16s ease !important;
+  }
+  .snr-rail-btn:hover:not(:disabled),
+  .snr-rail-controls button:hover:not(:disabled) {
+    background: #430e23 !important;
+    border-color: #430e23 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
   }
 
   /* Size Guide Modal close button: dead-center × glyph */
@@ -1075,7 +1284,7 @@ footer [aria-label*="روابط"] a {
     letter-spacing: 0 !important;
   }
 
-  /* Checkout Terms checkbox: keep required asterisk inline with label text */
+  /* Checkout Terms checkbox: keep required asterisk attached to last word (never orphan line) */
   .woocommerce-terms-and-conditions-wrapper label.woocommerce-form__label-for-checkbox {
     display: flex !important;
     align-items: flex-start !important;
@@ -1089,9 +1298,12 @@ footer [aria-label*="روابط"] a {
     flex: 1 1 auto !important;
     line-height: 1.65 !important;
   }
+  .woocommerce-terms-and-conditions-wrapper .rux-nowrap {
+    white-space: nowrap !important;
+  }
   .woocommerce-terms-and-conditions-wrapper abbr.required {
     display: inline !important;
-    margin-inline-start: 4px !important;
+    margin-inline-start: 2px !important;
     text-decoration: none !important;
     color: #b4184a !important;
   }
@@ -1107,7 +1319,8 @@ footer [aria-label*="روابط"] a {
     justify-content: center !important;
     padding: 0 !important;
     color: #ffffff !important;
-    border: 1px solid rgba(232, 202, 143, 0.45) !important;
+    border: 1px solid rgba(232, 202, 143, 0.48) !important;
+    box-shadow: 0 8px 20px rgba(42, 7, 21, 0.22) !important;
   }
   .m30-backtop svg,
   button[aria-label*="العودة إلى أعلى"] svg,
@@ -1122,6 +1335,23 @@ footer [aria-label*="روابط"] a {
 
   /* Mobile viewport layout refinements (<= 640px) */
   @media (max-width: 640px) {
+    body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph,
+    .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph {
+      width: 34px !important;
+      height: 34px !important;
+    }
+    body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before,
+    .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before {
+      width: 16px !important;
+      height: 16px !important;
+    }
+    body.rawnaq-flow ul.products li.product .onsale,
+    .snr-custom-header ul.products li.product .onsale {
+      inset: 10px 10px auto auto !important;
+      height: 24px !important;
+      padding: 0 9px !important;
+      font-size: 11.5px !important;
+    }
     body.rawnaq-flow .snr-home .snr-home-section,
     body.rawnaq-flow .snr-home .snr-how,
     body.rawnaq-flow .snr-home .rux-home-section,
@@ -1148,12 +1378,6 @@ footer [aria-label*="روابط"] a {
       white-space: normal !important;
     }
 
-    /* Intentional card peek without slicing quick-view icons in carousels */
-    .snr-recent ul.products {
-      scroll-padding-inline: 12px;
-      padding-inline-end: 20px;
-    }
-
     /* Compact sleek scroll-to-top tucked at bottom-left */
     .m30-backtop,
     a.generate-back-to-top,
@@ -1169,7 +1393,7 @@ footer [aria-label*="روابط"] a {
       min-width: 42px !important;
       min-height: 42px !important;
       background: rgba(67, 14, 35, 0.88) !important;
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(8px) !important;
     }
     .site-info,
     .snr-footer-band,

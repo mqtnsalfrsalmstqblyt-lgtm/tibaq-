@@ -426,14 +426,28 @@
       if (allQf.length > 1) ourQf.hidden = true;
     }
 
-    // Fix Checkout Terms checkbox: move floating <abbr class="required">*</abbr> inline inside the label text span
+    // Fix Checkout Terms checkbox: bind <abbr class="required">*</abbr> to the last word so it never wraps alone
     var termsLabels = document.querySelectorAll('.woocommerce-terms-and-conditions-wrapper label.woocommerce-form__label-for-checkbox');
     for (var t = 0; t < termsLabels.length; t++) {
       var span = termsLabels[t].querySelector('.woocommerce-terms-and-conditions-checkbox-text');
       var req = termsLabels[t].querySelector(':scope > abbr.required, :scope > .required');
       if (span && req) {
-        span.appendChild(document.createTextNode(' '));
-        span.appendChild(req);
+        var wrap = document.createElement('span');
+        wrap.className = 'rux-nowrap';
+        var last = span.lastChild;
+        if (last && last.nodeType === 3) {
+          var m = last.nodeValue.match(/^([\s\S]*?\s+)(\S+)\s*$/);
+          if (m) {
+            last.nodeValue = m[1];
+            wrap.appendChild(document.createTextNode(m[2] + '\u00A0'));
+          } else {
+            wrap.appendChild(document.createTextNode('\u00A0'));
+          }
+        } else {
+          wrap.appendChild(document.createTextNode('\u00A0'));
+        }
+        wrap.appendChild(req);
+        span.appendChild(wrap);
       }
     }
 
