@@ -2,7 +2,7 @@
 /**
  * Plugin Name: رونق — ترقية تجربة المتجر (Rawnaq UX Upgrade)
  * Description: طبقة تحسينات مستقلة فوق محرك رونق: شريط إعلانات، واتساب، صفحات السياسات، اختيار مقاس الخواتم، حقول دفع سعودية، شارات ثقة، أقسام رئيسية إضافية، وإصلاحات واجهة وإمكانية وصول. لا تعدّل ملفات المحرك.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Rawnaq Commerce
  * Requires at least: 6.3
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-define('RUX_VERSION', '1.1.0');
+define('RUX_VERSION', '1.2.0');
 define('RUX_FILE', __FILE__);
 define('RUX_DIR', plugin_dir_path(__FILE__));
 define('RUX_URL', plugin_dir_url(__FILE__));
@@ -123,6 +123,30 @@ add_action('wp_enqueue_scripts', static function () {
         'polish' => rux_on('polish') ? 1 : 0,
     ));
 }, 99);
+
+add_action('admin_enqueue_scripts', static function () {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash((string) $_GET['page'])) : '';
+    if (!in_array($page, array('rux-settings', 'snr-owner'), true)) { return; }
+    wp_enqueue_style('rux-admin', RUX_URL . 'assets/rux-admin.css', array(), RUX_VERSION);
+    wp_enqueue_script('rux-admin', RUX_URL . 'assets/rux-admin.js', array(), RUX_VERSION, array('in_footer' => true, 'strategy' => 'defer'));
+    wp_localize_script('rux-admin', 'RUX_ADMIN', array(
+        'upgradeUrl' => admin_url('admin.php?page=rux-settings'),
+        'ownerUrl'   => admin_url('admin.php?page=snr-owner'),
+    ));
+}, 99);
+
+// Fix broken `snr_tab=commercial` link from engine Plugins action row -> `tab=commercial`.
+add_action('admin_init', static function () {
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash((string) $_GET['page'])) : '';
+    $snr_tab = isset($_GET['snr_tab']) ? sanitize_key(wp_unslash((string) $_GET['snr_tab'])) : '';
+    // phpcs:enable
+    if ($page === 'snr-owner' && $snr_tab !== '' && !isset($_GET['tab'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        wp_safe_redirect(add_query_arg(array('page' => 'snr-owner', 'tab' => $snr_tab), admin_url('admin.php')));
+        exit;
+    }
+});
 
 register_activation_hook(__FILE__, static function () {
     if (get_option('rux_options') === false) {

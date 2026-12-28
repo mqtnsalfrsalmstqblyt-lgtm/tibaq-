@@ -164,7 +164,12 @@ add_action('woocommerce_review_order_after_payment', static function () {
 add_action('woocommerce_after_add_to_cart_button', static function () {
     if (!rux_on('trust')) { return; }
     $delivery = (string) rux_opt('delivery', '');
-    echo '<p class="rux-pdp-assure">' . rux_icon('truck') . '<span>' . esc_html($delivery) . '</span> · ' . rux_icon('gift') . '<span>تغليف إهداء مخملي متاح عند إتمام الطلب</span></p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo '<div class="rux-pdp-assure" dir="rtl">';
+    if ($delivery !== '') {
+        echo '<span class="rux-assure-item">' . rux_icon('truck') . '<span>' . esc_html($delivery) . '</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    }
+    echo '<span class="rux-assure-item">' . rux_icon('gift') . '<span>تغليف إهداء مخملي متاح عند إتمام الطلب</span></span>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    echo '</div>';
 }, 30);
 
 /* ------------------------------------------------------------------ *

@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Rawnaq UX Upgrade (v1.2.0) — Unified Velvet & Alabaster Admin Dashboard
+   Applies to both `snr-owner` (Rawnaq Operations) and `rux-settings`.
+   ========================================================================== */
+
+/* 1. Unify Engine Dashboard (`page=snr-owner`) to Rawnaq Velvet Palette */
+.snra {
+  --snr-bg: #fcfaf6 !important;
+  --snr-peach: #f4ece5 !important;
+  --snr-ink: #430e23 !important;
+  --snr-line: #e6ddd5 !important;
+  --snr-field: #d6c8c3 !important;
+  --snr-field-strong: #664953 !important;
+  --bg: #fcfaf6 !important;
+  --paper: #ffffff !important;
+  --ink: #430e23 !important;
+  --line: #e6ddd5 !important;
+  --muted: #664953 !important;
+}
+.snra .snra-rail {
+  background: linear-gradient(175deg, #430e23 0%, #2b0716 100%) !important;
+  border-color: rgba(198, 156, 83, 0.35) !important;
+  border-radius: 18px !important;
+}
+.snra .snra-rail-brand {
+  border-color: rgba(232, 202, 143, 0.25) !important;
+}
+.snra .snra-rail-mark {
+  background: #c9efe0 !important;
+  color: #430e23 !important;
+  border-radius: 12px !important;
+}
+.snra .snra-nav a:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+}
+.snra .snra-nav a[aria-current="page"] {
+  background: #fcfaf6 !important;
+  color: #430e23 !important;
+  border-inline-start-color: #c69c53 !important;
+}
+.snra .snra-nav a.rux-bridge-link {
+  margin-top: 8px;
+  background: rgba(201, 239, 224, 0.14);
+  border: 1px solid rgba(201, 239, 224, 0.32);
+  border-radius: 10px;
+  color: #c9efe0 !important;
+  font-weight: 700;
+}
+.snra .snra-nav a.rux-bridge-link:hover {
+  background: #c9efe0 !important;
+  color: #2b0716 !important;
+}
+.snra .sf-demo-actions .sf-demo-primary,
+.snra .sf-demo-actions .sf-demo-accent,
+.snra .snra-btn.is-primary {
+  background: #430e23 !important;
+  border-color: #430e23 !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+}
+.snra .sf-demo-actions .sf-demo-primary:hover,
+.snra .sf-demo-actions .sf-demo-accent:hover {
+  background: #611734 !important;
+  border-color: #611734 !important;
+}
+
+/* 2. Rawnaq UX Upgrade Dashboard (`page=rux-settings`) */
+.rux-admin {
+  max-width: 1120px;
+  margin: 18px 0 36px;
+  color: #430e23;
+  font-family: "Beiruti", system-ui, -apple-system, sans-serif;
+}
+.rux-admin * {
+  box-sizing: border-box;
+}
+.rux-admin-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  background: linear-gradient(125deg, #430e23 0%, #2a0715 100%);
+  color: #fcfaf6;
+  border: 1px solid rgba(232, 202, 143, 0.32);
+  margin-bottom: 18px;
+}
+.rux-admin-hero h1 {
+  margin: 0 0 4px;
+  padding: 0;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.rux-admin-hero p {
+  margin: 0;
+  color: rgba(252, 250, 246, 0.84);
+  font-size: 14.5px;
+}
+.rux-admin-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rux-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.rux-admin-btn--mint {
+  background: #c9efe0;
+  color: #163329;
+}
+.rux-admin-btn--mint:hover {
+  background: #ffffff;
+  color: #430e23;
+}
+.rux-admin-btn--ghost {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.rux-admin-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+.rux-admin-btn--ink {
+  background: #430e23;
+  color: #ffffff;
+}
+.rux-admin-btn--ink:hover {
+  background: #5e1532;
+  color: #ffffff;
+}
+.rux-admin-btn--soft {
+  background: #f7f2ec;
+  color: #430e23;
+  border-color: #e6ddd5;
+}
+.rux-admin-btn--soft:hover {
+  border-color: #430e23;
+  color: #430e23;
+}
+
+.rux-card {
+  background: #ffffff;
+  border: 1px solid #e6ddd5;
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.rux-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0e8e1;
+}
+.rux-card-head h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #430e23;
+}
+.rux-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #edf7f2;
+  color: #0a3628;
+  border: 1px solid #c9efe0;
+}
+.rux-score-pill.is-warn {
+  background: #fff4f6;
+  color: #8e103b;
+  border-color: #f0bfd0;
+}
+.rux-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #f2ebe4;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.rux-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #430e23, #c69c53, #52d8a5);
+}
+
+.rux-check-list {
+  display: grid;
+  gap: 8px;
+}
+.rux-check-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #fcfaf6;
+  border: 1px solid #ede5dd;
+}
+.rux-check-row.is-fail {
+  background: #fff7f8;
+  border-color: #f2ccd8;
+}
+.rux-check-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1 1 320px;
+}
+.rux-check-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  flex: 0 0 auto;
+  background: #c9efe0;
+  color: #0a3628;
+}
+.rux-check-row.is-fail .rux-check-badge {
+  background: #fde2ea;
+  color: #9e123f;
+}
+.rux-check-main strong {
+  display: block;
+  font-size: 14.5px;
+  color: #430e23;
+}
+.rux-check-main span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: #664953;
+}
+
+.rux-policy-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.rux-policy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: #f7f2ec;
+  border: 1px solid #e6ddd5;
+  color: #430e23;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.rux-policy-chip.is-live {
+  background: #edf7f2;
+  border-color: #bfe8d5;
+  color: #0a3628;
+}
+
+.rux-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 860px) {
+  .rux-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+.rux-field {
+  margin-bottom: 14px;
+}
+.rux-field:last-child {
+  margin-bottom: 0;
+}
+.rux-field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #430e23;
+}
+.rux-field input[type="text"],
+.rux-field input[type="email"],
+.rux-field input[type="number"],
+.rux-field textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d9ccc4;
+  border-radius: 10px;
+  background: #fcfaf6;
+  color: #430e23;
+  font-size: 14px;
+}
+.rux-field textarea {
+  min-height: 84px;
+}
+.rux-field .description {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #664953;
+}
+.rux-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+@media (max-width: 680px) {
+  .rux-toggle-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.rux-toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #fcfaf6;
+  border: 1px solid #ede5dd;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rux-badge-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rux-badge-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fcfaf6;
+  border: 1px solid #e6ddd5;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.rux-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 6px;
+}

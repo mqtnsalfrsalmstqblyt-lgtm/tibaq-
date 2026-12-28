@@ -60,12 +60,14 @@ add_action('woocommerce_before_add_to_cart_button', static function () {
     $sizes = rux_product_sizes($product);
     if (!$sizes) { return; }
     $current = isset($_REQUEST['rux_size']) ? sanitize_text_field(wp_unslash($_REQUEST['rux_size'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-    echo '<fieldset class="rux-size" data-rux-size><legend>المقاس <span class="rux-req" aria-hidden="true">*</span> <span class="rux-size-current" data-rux-size-current></span></legend><div class="rux-size-options" role="radiogroup" aria-label="اختاري المقاس">';
+    echo '<div class="rux-size" role="group" aria-labelledby="rux-size-legend" data-rux-size>';
+    echo '<div class="rux-size-head" id="rux-size-legend"><span>المقاس <span class="rux-req" aria-hidden="true">*</span></span><span class="rux-size-current" data-rux-size-current></span></div>';
+    echo '<div class="rux-size-options" role="radiogroup" aria-label="اختاري المقاس">';
     foreach ($sizes as $i => $s) {
         $id = 'rux-size-' . $i;
         echo '<input type="radio" class="rux-size-input" id="' . esc_attr($id) . '" name="rux_size" value="' . esc_attr($s) . '"' . checked($current, $s, false) . ($i === 0 ? ' required' : '') . '><label for="' . esc_attr($id) . '">' . esc_html($s) . '</label>';
     }
-    echo '</div><p class="rux-size-hint" data-rux-size-hint>لا تعرفين مقاسكِ؟ استخدمي «دليل المقاسات».</p></fieldset>';
+    echo '</div><p class="rux-size-hint" data-rux-size-hint>لا تعرفين مقاسكِ؟ استخدمي «دليل المقاسات».</p></div>';
 }, 6);
 
 /* ---------- Validation (classic + Store API) ---------- */

@@ -186,63 +186,116 @@ function rux_render_settings() {
     if (!current_user_can('manage_woocommerce')) { return; }
     $o = rux_opts();
     $checks = rux_launch_checks();
+    $total = count($checks);
+    $passed = 0;
+    foreach ($checks as $c) { if (!empty($c[1])) { $passed++; } }
+    $pct = $total > 0 ? (int) round(($passed / $total) * 100) : 0;
     $f = static function ($k) { return 'rux_options[' . $k . ']'; };
-    echo '<div class="wrap" dir="rtl"><h1>ترقية تجربة متجر رونق ✦</h1>';
+    $field = static function ($label, $html, $hint = '') {
+        echo '<div class="rux-field"><label>' . esc_html($label) . '</label>' . $html . ($hint ? '<p class="description">' . esc_html($hint) . '</p>' : '') . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    };
+    $text = static function ($k, $ph = '') use ($o, $f) {
+        return '<input type="text" name="' . esc_attr($f($k)) . '" value="' . esc_attr((string) $o[$k]) . '" placeholder="' . esc_attr($ph) . '">';
+    };
+
+    echo '<div class="wrap rux-admin" dir="rtl">';
+    echo '<header class="rux-admin-hero"><div><h1>رونق — ترقية تجربة المتجر ✦</h1><p>لوحة التحكم الموحدة لجاهزية الإطلاق، قنوات التواصل، سياسات المتجر، وتجربة التسوق (الإصدار ' . esc_html(RUX_VERSION) . ').</p></div>';
+    echo '<div class="rux-admin-hero-actions">';
+    echo '<a class="rux-admin-btn rux-admin-btn--mint" href="' . esc_url(home_url('/')) . '" target="_blank" rel="noopener noreferrer">معاينة المتجر</a>';
+    echo '<a class="rux-admin-btn rux-admin-btn--ghost" href="' . esc_url(admin_url('admin.php?page=snr-owner')) . '">لوحة رونق للتشغيل</a>';
+    echo '</div></header>';
+
     if (isset($_GET['rux_msg']) && $_GET['rux_msg'] === 'pages') { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         echo '<div class="notice notice-success"><p>تم إنشاء صفحات السياسات كمسودات. راجعي كل صفحة ثم انشريها لتظهر في الفوتر.</p></div>';
     }
-    echo '<h2>جاهزية الإطلاق</h2><table class="widefat striped" style="max-width:980px"><tbody>';
+
+    // Card 1: Launch Readiness Checklist + Progress Bar
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>جاهزية الإطلاق</h2><span class="rux-score-pill' . ($passed < $total ? ' is-warn' : '') . '">' . esc_html($passed . ' / ' . $total . ' مكتمل (' . $pct . '%)') . '</span></div>';
+    echo '<div class="rux-progress" aria-hidden="true"><span style="width:' . (int) $pct . '%"></span></div>';
+    echo '<div class="rux-check-list">';
     foreach ($checks as $c) {
-        echo '<tr><td style="width:28px;font-size:18px">' . ($c[1] ? '✅' : '⛔') . '</td><td style="width:230px"><strong>' . esc_html($c[0]) . '</strong></td><td>' . esc_html($c[2]);
-        if ($c[3]) { echo ' — <a href="' . esc_url($c[3]) . '">فتح الإعداد</a>'; }
-        echo '</td></tr>';
+        echo '<div class="rux-check-row' . ($c[1] ? '' : ' is-fail') . '"><div class="rux-check-main"><span class="rux-check-badge" aria-hidden="true">' . ($c[1] ? '✓' : '!') . '</span><div><strong>' . esc_html($c[0]) . '</strong><span>' . esc_html($c[2]) . '</span></div></div>';
+        if ($c[3]) { echo '<a class="rux-admin-btn rux-admin-btn--soft" href="' . esc_url($c[3]) . '">فتح الإعداد</a>'; }
+        echo '</div>';
     }
-    echo '</tbody></table>';
-    echo '<h3>صفحات السياسات</h3><p>';
+    echo '</div></section>';
+
+    // Card 2: Store Policy Pages
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>صفحات السياسات والدعم</h2></div><div class="rux-policy-chips">';
     foreach (rux_policy_pages() as $slug => $id) {
         $title = rux_policy_specs()[$slug][0];
         if ($id) {
-            echo '<a class="button" href="' . esc_url(get_edit_post_link($id)) . '">' . esc_html($title) . ' (' . esc_html(get_post_status($id) === 'publish' ? 'منشورة' : 'مسودة') . ')</a> ';
+            $live = (get_post_status($id) === 'publish');
+            echo '<a class="rux-policy-chip' . ($live ? ' is-live' : '') . '" href="' . esc_url(get_edit_post_link($id)) . '">' . esc_html($title) . ' · ' . esc_html($live ? 'منشورة' : 'مسودة') . '</a>';
         }
     }
-    echo '</p><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="rux_create_pages">';
+    echo '</div><form method="post" action="' . esc_url(admin_url('admin-post.php')) . '"><input type="hidden" name="action" value="rux_create_pages">';
     wp_nonce_field('rux_create_pages');
-    submit_button('إنشاء مسودات صفحات السياسات الناقصة', 'secondary', 'submit', false);
-    echo '</form><hr>';
+    echo '<button type="submit" class="rux-admin-btn rux-admin-btn--soft">إنشاء مسودات صفحات السياسات الناقصة</button></form></section>';
 
+    // Settings Form
     echo '<form method="post" action="options.php">';
     settings_fields('rux_settings');
-    echo '<h2>الوحدات</h2><table class="form-table"><tbody><tr><th>تفعيل</th><td>';
-    $mods = array('announce' => 'شريط الإعلانات العلوي', 'whatsapp' => 'زر واتساب + روابط التواصل في الفوتر', 'home' => 'أقسام الرئيسية الإضافية (المزايا، دليل الهدايا، العروض، الحكاية، الآراء)', 'ringsize' => 'اختيار مقاس الخواتم', 'checkout' => 'حقول الدفع السعودية (جوال إلزامي، رمز بريدي اختياري، العنوان الوطني)', 'trust' => 'شارات الثقة ووسائل الدفع في السلة والدفع', 'polish' => 'إصلاحات الواجهة والنصوص وإمكانية الوصول');
+
+    // Card 3: Feature Toggles
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>وحدات الترقية المفعّلة</h2></div><div class="rux-toggle-grid">';
+    $mods = array(
+        'announce' => 'شريط الإعلانات العلوي',
+        'whatsapp' => 'زر واتساب العائم + روابط التواصل',
+        'home'     => 'أقسام الرئيسية (المزايا، دليل الهدايا، الحكاية، الآراء)',
+        'ringsize' => 'اختيار مقاس الخواتم وربطه بالحاسبة',
+        'checkout' => 'حقول الدفع السعودية (جوال إلزامي، رمز بريدي اختياري، العنوان الوطني)',
+        'trust'    => 'شارات الثقة ووسائل الدفع في السلة والدفع',
+        'polish'   => 'إصلاحات الواجهة واللغة وإمكانية الوصول وتوافق Rawnaq-Flow',
+    );
     foreach ($mods as $k => $label) {
-        echo '<label style="display:block;margin:4px 0"><input type="checkbox" name="' . esc_attr($f('m_' . $k)) . '" value="1"' . checked(!empty($o['m_' . $k]), true, false) . '> ' . esc_html($label) . '</label>';
+        echo '<label class="rux-toggle-item"><input type="checkbox" name="' . esc_attr($f('m_' . $k)) . '" value="1"' . checked(!empty($o['m_' . $k]), true, false) . '><span>' . esc_html($label) . '</span></label>';
     }
-    echo '</td></tr>';
-    $row = static function ($label, $html, $hint = '') { echo '<tr><th>' . esc_html($label) . '</th><td>' . $html . ($hint ? '<p class="description">' . esc_html($hint) . '</p>' : '') . '</td></tr>'; }; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-    $text = static function ($k, $ph = '') use ($o, $f) { return '<input class="regular-text" type="text" name="' . esc_attr($f($k)) . '" value="' . esc_attr((string) $o[$k]) . '" placeholder="' . esc_attr($ph) . '">'; };
-    $row('رسائل شريط الإعلانات', '<textarea class="large-text" rows="3" name="' . esc_attr($f('announcements')) . '">' . esc_textarea((string) $o['announcements']) . '</textarea>', 'رسالة في كل سطر، تتبدّل تلقائياً. لا تذكري وسيلة دفع أو عرضاً غير مفعّل فعلياً.');
-    $row('رقم واتساب', $text('whatsapp', '9665XXXXXXXX'), 'بالصيغة الدولية بدون + أو 05XXXXXXXX.');
-    $row('رسالة واتساب الافتراضية', $text('wa_message'));
-    $row('إنستقرام', $text('instagram', 'https://instagram.com/...'));
-    $row('سناب شات', $text('snapchat', 'https://snapchat.com/add/...'));
-    $row('تيك توك', $text('tiktok', 'https://tiktok.com/@...'));
-    $row('X', $text('x', 'https://x.com/...'));
-    $row('البريد الإلكتروني', '<input class="regular-text" type="email" name="' . esc_attr($f('email')) . '" value="' . esc_attr((string) $o['email']) . '">');
-    $row('نوع التوثيق', $text('cr_label'), 'مثال: السجل التجاري / وثيقة العمل الحر.');
-    $row('رقم التوثيق', $text('cr_number'));
-    $row('رابط التحقق', $text('verify_url', 'https://...'), 'رابط صفحة التوثيق الرسمية إن وُجد.');
-    $badges = '';
+    echo '</div></section>';
+
+    echo '<div class="rux-grid-2">';
+    // Card 4: Contact & Social Channels
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>التواصل وحسابات المتجر</h2></div>';
+    $field('رقم واتساب', $text('whatsapp', '9665XXXXXXXX'), 'بالصيغة الدولية بدون + أو 05XXXXXXXX.');
+    $field('رسالة واتساب الافتراضية', $text('wa_message'));
+    $field('البريد الإلكتروني', '<input type="email" name="' . esc_attr($f('email')) . '" value="' . esc_attr((string) $o['email']) . '">');
+    $field('إنستقرام', $text('instagram', 'https://instagram.com/...'));
+    $field('سناب شات', $text('snapchat', 'https://snapchat.com/add/...'));
+    $field('تيك توك', $text('tiktok', 'https://tiktok.com/@...'));
+    $field('X', $text('x', 'https://x.com/...'));
+    echo '</section>';
+
+    // Card 5: Trust, Verification & Shipping Copy
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>الثقة والتوثيق والتوصيل</h2></div>';
+    $field('نوع التوثيق', $text('cr_label'), 'مثال: السجل التجاري / وثيقة العمل الحر.');
+    $field('رقم التوثيق', $text('cr_number'));
+    $field('رابط التحقق الرسمي', $text('verify_url', 'https://...'), 'رابط منصة المركز السعودي للأعمال أو معروف.');
+    $field('نص مدة التوصيل', $text('delivery'));
+    $badges = '<div class="rux-badge-checks">';
     foreach (rux_badge_labels() as $k => $label) {
-        $badges .= '<label style="margin-inline-end:14px"><input type="checkbox" name="' . esc_attr($f('badges')) . '[]" value="' . esc_attr($k) . '"' . checked(in_array($k, (array) $o['badges'], true), true, false) . '> ' . esc_html($label) . '</label>';
+        $badges .= '<label><input type="checkbox" name="' . esc_attr($f('badges')) . '[]" value="' . esc_attr($k) . '"' . checked(in_array($k, (array) $o['badges'], true), true, false) . '><span>' . esc_html($label) . '</span></label>';
     }
-    $row('شارات وسائل الدفع', $badges, 'اختاري فقط الوسائل المفعّلة فعلياً في المتجر.');
-    $row('نص مدة التوصيل', $text('delivery'));
-    $row('مقاسات الخواتم', $text('ring_sizes'), 'مفصولة بفواصل. يمكن تخصيصها لكل منتج من شاشة المنتج.');
-    $row('كلمات تمييز الخواتم', $text('ring_keywords'), 'أي منتج يحتوي اسمه أو قسمه على هذه الكلمات يتطلب اختيار المقاس تلقائياً.');
-    $row('عنوان قسم الحكاية', $text('story_title'));
-    $row('نص قسم الحكاية', '<textarea class="large-text" rows="3" name="' . esc_attr($f('story_text')) . '">' . esc_textarea((string) $o['story_text']) . '</textarea>');
-    $row('صورة قسم الحكاية (رقم المرفق)', '<input type="number" min="0" name="' . esc_attr($f('story_image')) . '" value="' . esc_attr((string) $o['story_image']) . '">', 'اتركيها 0 لاستخدام صورة طقم الإهداء تلقائياً.');
-    echo '</tbody></table>';
-    submit_button('حفظ الإعدادات');
+    $badges .= '</div>';
+    $field('شارات وسائل الدفع المعروضة', $badges, 'اختاري فقط الوسائل المفعّلة فعلياً في WooCommerce.');
+    echo '</section>';
+    echo '</div>';
+
+    echo '<div class="rux-grid-2">';
+    // Card 6: Announcements & Brand Story
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>شريط الإعلانات وحكاية رونق</h2></div>';
+    $field('رسائل شريط الإعلانات العلوي', '<textarea rows="3" name="' . esc_attr($f('announcements')) . '">' . esc_textarea((string) $o['announcements']) . '</textarea>', 'رسالة في كل سطر، تتبدّل تلقائياً.');
+    $field('عنوان قسم الحكاية', $text('story_title'));
+    $field('نص قسم الحكاية', '<textarea rows="3" name="' . esc_attr($f('story_text')) . '">' . esc_textarea((string) $o['story_text']) . '</textarea>');
+    $field('صورة قسم الحكاية (رقم المرفق)', '<input type="number" min="0" name="' . esc_attr($f('story_image')) . '" value="' . esc_attr((string) $o['story_image']) . '">', 'اتركيها 0 لاستخدام صورة طقم الإهداء تلقائياً.');
+    echo '</section>';
+
+    // Card 7: Ring Sizing
+    echo '<section class="rux-card"><div class="rux-card-head"><h2>إعدادات مقاسات الخواتم</h2></div>';
+    $field('مقاسات الخواتم الافتراضية', $text('ring_sizes'), 'مفصولة بفواصل، ويمكن تخصيصها لكل منتج من شاشة المنتج.');
+    $field('كلمات تمييز الخواتم تلقائياً', $text('ring_keywords'), 'أي منتج يحتوي اسمه على هذه الكلمات يتطلب اختيار المقاس قبل الإضافة للسلة.');
+    echo '</section>';
+    echo '</div>';
+
+    echo '<div class="rux-save-bar"><button type="submit" class="rux-admin-btn rux-admin-btn--ink">حفظ جميع الإعدادات</button></div>';
     echo '</form></div>';
 }

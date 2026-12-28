@@ -140,13 +140,28 @@
         footerInner.appendChild(trustSlot);
       }
     }
+
+    // Re-dedupe if Rawnaq-Flow appends #rn-flow-policy asynchronously after DOMContentLoaded
+    if (footerLinks && typeof MutationObserver !== 'undefined') {
+      var footerObs = new MutationObserver(function () {
+        dedupeNavLinks(footerLinks);
+      });
+      footerObs.observe(footerLinks, { childList: true });
+    }
+    window.addEventListener('load', function () {
+      var navs = document.querySelectorAll('.snr-footer-links, footer nav, .snr-menu-policies');
+      for (var n = 0; n < navs.length; n++) dedupeNavLinks(navs[n]);
+    });
+    setTimeout(function () {
+      if (footerLinks) dedupeNavLinks(footerLinks);
+    }, 250);
   }
 
   /* ----------------------------------------------------------------------
      3. Ring Size Selector + Interactive Size Calculator Bridge
      ---------------------------------------------------------------------- */
   function initRingSize() {
-    var box = document.querySelector('fieldset[data-rux-size]');
+    var box = document.querySelector('[data-rux-size]');
     // Fix cross-sell button text for sized products whose URL points to PDP instead of ?add-to-cart=
     var lookBtns = document.querySelectorAll('.rn-complete-look .rn-look-btn[href]');
     for (var b = 0; b < lookBtns.length; b++) {
@@ -169,7 +184,7 @@
         if (radios[i].checked) { val = radios[i].value; break; }
       }
       if (currentOut) {
-        currentOut.textContent = val ? ('— مقاس ' + val) : '';
+        currentOut.textContent = val ? ('مقاس ' + val) : '';
       }
       if (val) {
         box.classList.remove('is-invalid');
@@ -301,25 +316,48 @@
   }
 
   /* ----------------------------------------------------------------------
-     5. Mobile Sticky Buy Bar Collision Guard
+     5. Mobile Sticky Buy Bar Collision Guard (v2.x + v3.x / Rawnaq-Flow)
      ---------------------------------------------------------------------- */
   function initStickyGuard() {
-    var sticky = document.getElementById('sf-sticky-atc') ||
-      document.querySelector('.sf-sticky-atc, .snr-sticky-atc');
-    if (!sticky) return;
+    var bars = document.querySelectorAll('.snr-sticky-buy, #sf-sticky-atc, .sf-sticky-atc, .snr-sticky-atc');
+    if (!bars.length) return;
+
+    function isBarVisible(el) {
+      if (!el || el.hidden) return false;
+      var st = window.getComputedStyle(el);
+      if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) < 0.05) {
+        return false;
+      }
+      if (st.position !== 'fixed') return false;
+      var rect = el.getBoundingClientRect();
+      return rect.height > 20 && rect.bottom > window.innerHeight - 30;
+    }
 
     function sync() {
-      var open = sticky.classList.contains('is-visible') ||
-        sticky.getAttribute('aria-hidden') === 'false';
-      document.body.classList.toggle('rux-sticky-atc-open', open);
+      var anyOpen = false;
+      for (var i = 0; i < bars.length; i++) {
+        if (isBarVisible(bars[i])) { anyOpen = true; break; }
+      }
+      document.body.classList.toggle('rux-sticky-atc-open', anyOpen);
     }
+
     sync();
-    var mo = new MutationObserver(sync);
-    mo.observe(sticky, { attributes: true, attributeFilter: ['class', 'aria-hidden'] });
+    window.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    setTimeout(sync, 200);
+    setTimeout(sync, 700);
+
+    if (typeof MutationObserver !== 'undefined') {
+      var mo = new MutationObserver(sync);
+      mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      for (var i = 0; i < bars.length; i++) {
+        mo.observe(bars[i], { attributes: true, attributeFilter: ['class', 'aria-hidden', 'style'] });
+      }
+    }
   }
 
   /* ----------------------------------------------------------------------
-     6. Accessibility, Arabic Pluralization & Copy Polish
+     6. Accessibility, Arabic Pluralization, Terms Fix & Copy Polish
      ---------------------------------------------------------------------- */
   function runPolish() {
     if (!cfg.polish) return;
@@ -348,7 +386,7 @@
       }
     }
 
-    // Fix #28a: Feminine voice on coupon placeholders ("أدخل رمز الكوبون" / "رمز الخصم" -> "أدخلي رمز الخصم")
+    // Fix #28a: Feminine voice on coupon placeholders
     var coupons = document.querySelectorAll('input[name="coupon_code"], #snr18-coupon, #coupon_code');
     for (var k = 0; k < coupons.length; k++) {
       var ph = (coupons[k].getAttribute('placeholder') || '').trim();
@@ -387,6 +425,50 @@
       var allQf = document.querySelectorAll('[aria-label*="اختصار التصفية"]');
       if (allQf.length > 1) ourQf.hidden = true;
     }
+
+    // Fix Checkout Terms checkbox: move floating <abbr class="required">*</abbr> inline inside the label text span
+    var termsLabels = document.querySelectorAll('.woocommerce-terms-and-conditions-wrapper label.woocommerce-form__label-for-checkbox');
+    for (var t = 0; t < termsLabels.length; t++) {
+      var span = termsLabels[t].querySelector('.woocommerce-terms-and-conditions-checkbox-text');
+      var req = termsLabels[t].querySelector(':scope > abbr.required, :scope > .required');
+      if (span && req) {
+        span.appendChild(document.createTextNode(' '));
+        span.appendChild(req);
+      }
+    }
+
+    // Fix masculine & legacy vertical ("العبايات / القطعةية") copy leaks on storefront & My Account
+    var copyTargets = document.querySelectorAll(
+      '.snr-wa-note, .payment_box.payment_method_snr_whatsapp_manual p, .snr-drawer-empty a, .snr-drawer-empty p, .snr19-welcome, .snr19-empty-box, [data-snr19-favorites]'
+    );
+    var swaps = [
+      ['أكمل الشراء من السلة', 'أكملي الشراء من السلة'],
+      ['نسجّل طلبك أولاً', 'نسجّل طلبكِ أولاً'],
+      ['افتح واتساب', 'افتحي واتساب'],
+      ['تصفّحي العبايات', 'تصفّحي الإكسسوارات'],
+      ['تصفّح العبايات', 'تصفّحي الإكسسوارات'],
+      ['استكشاف العبايات', 'تصفّحي الإكسسوارات'],
+      ['حفظ العبايات من المتجر', 'حفظ الإكسسوارات من المتجر'],
+      ['شحناتك القطعةية', 'طلباتكِ'],
+      ['تابع طلباتك وحالة تجهيز', 'تابعي طلباتكِ وحالة تجهيز'],
+      ['اختاري قطعك المفضّل وأضفه إلى السلة', 'اختاري قطعكِ المفضّلة وأضيفيها إلى السلة']
+    ];
+    for (var c = 0; c < copyTargets.length; c++) {
+      var node = copyTargets[c];
+      if (!node.textContent) continue;
+      var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+      var txtNode;
+      while ((txtNode = walker.nextNode())) {
+        var orig = txtNode.nodeValue;
+        var next = orig;
+        for (var r = 0; r < swaps.length; r++) {
+          if (next.indexOf(swaps[r][0]) !== -1) {
+            next = next.split(swaps[r][0]).join(swaps[r][1]);
+          }
+        }
+        if (next !== orig) txtNode.nodeValue = next;
+      }
+    }
   }
 
   function boot() {
@@ -397,7 +479,7 @@
     initStickyGuard();
     runPolish();
 
-    // Re-apply lightweight polish after AJAX catalog/cart fragment updates
+    // Re-apply lightweight polish after AJAX catalog/cart/checkout updates
     if (window.jQuery) {
       window.jQuery(document.body).on('wc_fragments_refreshed updated_wc_div updated_checkout', runPolish);
     }
