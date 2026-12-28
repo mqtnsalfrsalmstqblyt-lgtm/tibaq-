@@ -1,0 +1,913 @@
+/* ==========================================================================
+   Rawnaq UX Upgrade (v1.0.0) — Unified Design Tokens & Storefront Polish
+   Compatible with Rawnaq Engine v2.x & v3.x (RTL Arabic-first)
+   ========================================================================== */
+
+:root {
+  --rux-ink: var(--ink, #430e23);
+  --rux-ink-deep: #2a0715;
+  --rux-burgundy: #5e1532;
+  --rux-cream: var(--snr-bg, #fcfaf6);
+  --rux-paper: #ffffff;
+  --rux-soft: #f7f2ec;
+  --rux-blush: #fdf5f8;
+  --rux-mint: var(--mist, #edf7f2);
+  --rux-mint-strong: #c9efe0;
+  --rux-mint-ink: #0a3628;
+  --rux-gold: #c69c53;
+  --rux-gold-light: #e8ca8f;
+  --rux-line: var(--edge, var(--snr-line, #e6ddd5));
+  --rux-muted: #664953;
+  --rux-wa: #126e38;
+  --rux-wa-hover: #0d552b;
+  --rux-r-md: 14px;
+  --rux-r-lg: 20px;
+  --rux-pill: 999px;
+}
+
+.rux-ico {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+/* --------------------------------------------------------------------------
+   1. Top Announcement Bar
+   -------------------------------------------------------------------------- */
+.rux-announce {
+  position: relative;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  padding: 6px 46px;
+  background: var(--rux-ink);
+  color: #fcfaf6;
+  border-block-end: 1px solid rgba(232, 202, 143, 0.28);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: center;
+}
+.rux-announce[hidden] {
+  display: none !important;
+}
+.rux-announce-track {
+  position: relative;
+  width: 100%;
+  max-inline-size: 760px;
+}
+.rux-announce-item {
+  display: none;
+  margin: 0;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.rux-announce-item.is-active {
+  display: block;
+  animation: ruxFadeIn 0.32s ease;
+}
+.rux-announce-item > span {
+  color: var(--rux-gold-light);
+  margin-inline-end: 6px;
+}
+.rux-announce-close {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rux-announce-close:hover,
+.rux-announce-close:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+@keyframes ruxFadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --------------------------------------------------------------------------
+   2. Floating WhatsApp Concierge Button
+   Positioned at inline-start (right in RTL) so it never collides with
+   the left-side back-to-top button.
+   -------------------------------------------------------------------------- */
+.rux-wa-float {
+  position: fixed;
+  inset-inline-start: 18px;
+  inset-block-end: 20px;
+  z-index: 89;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 10px 16px;
+  border-radius: var(--rux-pill);
+  background: var(--rux-wa);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 26px rgba(18, 110, 56, 0.28);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: transform 0.18s ease, background-color 0.18s ease, inset-block-end 0.2s ease;
+}
+.rux-wa-float:hover,
+.rux-wa-float:focus-visible {
+  background: var(--rux-wa-hover);
+  color: #ffffff !important;
+  transform: translateY(-2px);
+}
+.rux-wa-float .rux-ico {
+  width: 21px;
+  height: 21px;
+}
+body.rux-sticky-atc-open .rux-wa-float {
+  inset-block-end: 88px;
+}
+@media (max-width: 640px) {
+  .rux-wa-float {
+    inset-inline-start: 14px;
+    inset-block-end: 16px;
+    padding: 11px 14px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Ring Size Pill Selector (Simple Product Enhancement)
+   -------------------------------------------------------------------------- */
+fieldset.rux-size {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-md);
+  background: var(--rux-paper);
+}
+fieldset.rux-size legend {
+  padding: 0 6px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--rux-ink);
+}
+fieldset.rux-size .rux-req {
+  color: #9e1846;
+}
+.rux-size-current {
+  font-weight: 600;
+  color: var(--rux-burgundy);
+  margin-inline-start: 4px;
+}
+.rux-size-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.rux-size-input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.rux-size-input + label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 46px;
+  min-block-size: 44px;
+  padding: 6px 14px;
+  border-radius: var(--rux-pill);
+  border: 1.5px solid var(--rux-line);
+  background: var(--rux-soft);
+  color: var(--rux-ink);
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rux-size-input + label:hover {
+  border-color: var(--rux-ink);
+  background: var(--rux-blush);
+}
+.rux-size-input:checked + label {
+  background: var(--rux-ink);
+  border-color: var(--rux-ink);
+  color: #ffffff;
+  box-shadow: 0 0 0 2px var(--rux-gold-light);
+}
+.rux-size-input:focus-visible + label {
+  outline: 2px solid var(--rux-gold);
+  outline-offset: 2px;
+}
+.rux-size-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--rux-muted);
+}
+fieldset.rux-size.is-invalid {
+  border-color: #b4184a;
+  background: #fff6f8;
+}
+fieldset.rux-size.is-invalid .rux-size-hint {
+  color: #9e123f;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   4. Homepage Full-Funnel Selling Sections
+   -------------------------------------------------------------------------- */
+.rux-home-fallback {
+  max-inline-size: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 28px);
+}
+.rux-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rux-burgundy);
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+.rux-kicker::before {
+  content: "✦";
+  color: var(--rux-gold);
+  font-size: 11px;
+}
+.rux-home-section {
+  margin-block: clamp(24px, 4vw, 40px);
+}
+.rux-section-head {
+  margin-bottom: 16px;
+}
+.rux-section-head h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 30px);
+  color: var(--rux-ink);
+  line-height: 1.3;
+}
+
+/* 4-Pillar Trust Strip */
+.rux-trust-strip {
+  margin-block: 16px 26px;
+  padding: 14px 16px;
+  background: var(--rux-paper);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-lg);
+}
+.rux-trust-strip ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rux-trust-strip li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.rux-trust-strip .rux-ico {
+  width: 24px;
+  height: 24px;
+  padding: 5px;
+  box-sizing: content-box;
+  border-radius: 12px;
+  background: var(--rux-mint);
+  color: var(--rux-ink);
+  border: 1px solid rgba(198, 156, 83, 0.35);
+}
+.rux-trust-strip strong {
+  display: block;
+  font-size: 15px;
+  color: var(--rux-ink);
+  line-height: 1.3;
+}
+.rux-trust-strip span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--rux-muted);
+  line-height: 1.45;
+}
+@media (max-width: 860px) {
+  .rux-trust-strip ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Gift Guide by Budget */
+.rux-gg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rux-gg-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 148px;
+  padding: 20px 22px;
+  border-radius: var(--rux-r-lg);
+  border: 1px solid var(--rux-line);
+  background: var(--rux-paper);
+  color: var(--rux-ink) !important;
+  text-decoration: none !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.rux-gg-tile--2 {
+  background: var(--rux-mint);
+  border-color: var(--rux-mint-strong);
+}
+.rux-gg-tile--3 {
+  background: linear-gradient(145deg, var(--rux-ink) 0%, var(--rux-burgundy) 100%);
+  border-color: rgba(198, 156, 83, 0.45);
+  color: #ffffff !important;
+}
+.rux-gg-tile:hover,
+.rux-gg-tile:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--rux-gold);
+  box-shadow: 0 12px 26px rgba(67, 14, 35, 0.1);
+}
+.rux-gg-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.rux-gg-sub {
+  font-size: 14px;
+  color: var(--rux-muted);
+}
+.rux-gg-tile--3 .rux-gg-sub {
+  color: rgba(252, 250, 246, 0.85);
+}
+.rux-gg-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rux-gg-tile--3 .rux-gg-cta {
+  color: var(--rux-mint-strong);
+}
+@media (max-width: 760px) {
+  .rux-gg-grid {
+    grid-template-columns: 1fr;
+  }
+  .rux-gg-tile {
+    min-block-size: 118px;
+    padding: 16px 18px;
+  }
+}
+
+/* Brand Story Section */
+.rux-story {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 22px;
+  align-items: center;
+  padding: clamp(20px, 4vw, 34px);
+  background: var(--rux-paper);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-lg);
+}
+.rux-story.has-media {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+}
+.rux-story-media {
+  overflow: hidden;
+  border-radius: 160px 160px 18px 18px;
+  background: var(--rux-soft);
+  border: 1px solid rgba(198, 156, 83, 0.35);
+  aspect-ratio: 4 / 3;
+}
+.rux-story-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rux-story-copy h2 {
+  margin: 0 0 10px;
+  font-size: clamp(24px, 3.2vw, 32px);
+  color: var(--rux-ink);
+}
+.rux-story-copy p {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--rux-muted);
+  max-inline-size: 54ch;
+}
+@media (max-width: 760px) {
+  .rux-story.has-media {
+    grid-template-columns: 1fr;
+  }
+  .rux-story-media {
+    max-inline-size: 320px;
+    margin-inline: auto;
+  }
+}
+
+/* Customer Reviews Grid */
+.rux-rev-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rux-rev {
+  margin: 0;
+  padding: 18px 20px;
+  background: var(--rux-paper);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-lg);
+}
+.rux-stars {
+  color: var(--rux-gold);
+  font-size: 16px;
+  letter-spacing: 2px;
+  margin-bottom: 8px;
+}
+.rux-rev blockquote {
+  margin: 0 0 12px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--rux-ink);
+}
+.rux-rev figcaption {
+  font-size: 13px;
+  color: var(--rux-muted);
+}
+.rux-rev figcaption a {
+  color: var(--rux-burgundy);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .rux-rev-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Shared Buttons */
+.rux-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding: 10px 20px;
+  border-radius: var(--rux-pill);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.rux-btn--ghost {
+  background: var(--rux-soft);
+  color: var(--rux-ink) !important;
+  border: 1px solid var(--rux-ink);
+}
+.rux-btn--ghost:hover {
+  background: var(--rux-ink);
+  color: #ffffff !important;
+}
+.rux-btn--wa {
+  background: var(--rux-wa);
+  color: #ffffff !important;
+  border: 1px solid var(--rux-wa);
+}
+.rux-btn--wa:hover {
+  background: var(--rux-wa-hover);
+}
+
+/* --------------------------------------------------------------------------
+   5. Trust Cards, Payment Badges, Gifting & Contact Card
+   -------------------------------------------------------------------------- */
+.rux-trust {
+  width: 100%;
+  clear: both;
+  box-sizing: border-box;
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--rux-soft);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-md);
+  color: var(--rux-ink);
+}
+.rux-trust-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rux-trust-line .rux-ico {
+  color: var(--rux-burgundy);
+}
+.rux-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--rux-line);
+}
+.rux-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 28px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid var(--rux-line);
+  color: var(--rux-ink);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.rux-badge--tabby {
+  background: #e9fff5;
+  border-color: #8ee8bf;
+  color: #083b26;
+}
+.rux-badge--tamara {
+  background: #fff2eb;
+  border-color: #f4c1a8;
+  color: #5b220a;
+}
+
+.rux-pdp-assure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rux-soft);
+  color: var(--rux-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.rux-pdp-assure .rux-ico {
+  width: 16px;
+  height: 16px;
+  color: var(--rux-burgundy);
+}
+
+/* Cart Gift Wrap + Checkout Hide Price */
+.rux-cart-gift {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  background: var(--rux-blush);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-md);
+  color: var(--rux-ink);
+}
+.rux-gift-toggle,
+.rux-gift-hide,
+.rux-checkout-hide-price label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rux-gift-extra {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rux-line);
+  display: grid;
+  gap: 8px;
+}
+.rux-gift-extra[hidden] {
+  display: none !important;
+}
+.rux-gift-note-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rux-muted);
+}
+.rux-gift-extra input[type="text"] {
+  width: 100%;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--rux-line);
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--rux-ink);
+  font-size: 14px;
+}
+.rux-checkout-hide-price {
+  margin: 8px 0 14px;
+  padding: 10px 14px;
+  background: var(--rux-soft);
+  border: 1px solid var(--rux-line);
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--rux-ink);
+}
+
+.rux-contact-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 20px;
+  background: var(--rux-paper);
+  border: 1px solid var(--rux-line);
+  border-radius: var(--rux-r-lg);
+}
+.rux-contact-hours {
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--rux-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Category Quick-Filter Pills
+   -------------------------------------------------------------------------- */
+.rux-quick-filters {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+}
+.rux-quick-filters::-webkit-scrollbar {
+  display: none;
+}
+.rux-qf-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  padding: 6px 16px;
+  border-radius: var(--rux-pill);
+  border: 1px solid var(--rux-line);
+  background: var(--rux-paper);
+  color: var(--rux-ink) !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.rux-qf-pill:hover {
+  border-color: var(--rux-ink);
+}
+.rux-qf-pill.is-active {
+  background: var(--rux-ink);
+  border-color: var(--rux-ink);
+  color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   7. Footer Slots (Contact, Social, Trust/CR, Tap Targets)
+   -------------------------------------------------------------------------- */
+.rux-footer-contact {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.rux-footer-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--rux-gold-light) !important;
+}
+.rux-footer-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-size: 14px;
+  text-decoration: none;
+}
+.rux-footer-contact a:hover {
+  text-decoration: underline;
+}
+.rux-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+.rux-footer-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff !important;
+}
+.rux-footer-social a:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.rux-footer-trust {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.rux-footer-trust .rux-badges {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rux-footer-trust .rux-badge {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.rux-cr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88) !important;
+}
+.rux-cr .rux-ico {
+  color: var(--rux-gold-light);
+}
+.rux-cr a {
+  color: #ffffff !important;
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   8. Audit Defect Fixes (Buttons, 404, Mobile Overlap, Categories, Carousel)
+   -------------------------------------------------------------------------- */
+
+/* Fix #12: Unify clashing bright-rose rectangular .rn-look-btn with dark-burgundy pills */
+.rn-complete-look .rn-look-btn,
+body.sf-rawnaq-skin-active .rn-complete-look .rn-look-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 42px;
+  padding: 8px 18px;
+  border-radius: var(--rux-pill) !important;
+  background: var(--rux-ink) !important;
+  border: 1px solid var(--rux-ink) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  text-decoration: none !important;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.rn-complete-look .rn-look-btn:hover,
+body.sf-rawnaq-skin-active .rn-complete-look .rn-look-btn:hover {
+  background: var(--rux-burgundy) !important;
+  border-color: var(--rux-burgundy) !important;
+  color: #ffffff !important;
+}
+
+/* Fix #19: Prevent oversized 50%-width coupon button on Cart page */
+.woocommerce-cart table.cart td.actions .coupon,
+.woocommerce-cart .woocommerce-cart-form .coupon {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.woocommerce-cart .coupon input[name="coupon_code"] {
+  flex: 1 1 180px;
+  max-inline-size: 260px;
+}
+.woocommerce-cart .coupon button[name="apply_coupon"],
+.woocommerce-cart .coupon input[name="apply_coupon"] {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-inline-size: 120px;
+  padding-inline: 20px !important;
+  border-radius: var(--rux-pill) !important;
+}
+
+/* Fix #21: Prevent double <h1> / default GeneratePress 404 block below .rn-404-card */
+body.error404 .rn-404-card ~ .inside-article,
+body.error404 .rn-404-card ~ main .inside-article,
+body.error404 .rn-404-card ~ #primary .inside-article,
+body.error404:has(.rn-404-card) .site-main .error-404,
+body.error404:has(.rn-404-card) .site-main .no-results {
+  display: none !important;
+}
+.rux-404-suggest {
+  max-inline-size: 1180px;
+  margin: 24px auto 36px;
+  padding: 0 clamp(16px, 3vw, 28px);
+}
+.rux-404-suggest h2 {
+  margin: 0 0 16px;
+  font-size: 24px;
+  color: var(--rux-ink);
+}
+
+/* Fix #23: Balance orphan 5th tile in Menu Drawer 2-column grid */
+.snr-menu-secondary > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Fix #25: Ensure >= 44x44px tap targets on footer navigation links */
+.snr-footer-links a,
+footer [aria-label*="روابط"] a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 8px;
+}
+
+/* Fix #14, #15, #22: Mobile viewport fixes (<= 640px) */
+@media (max-width: 640px) {
+  /* Fix #14: Never cram 4 category cards into a single 390px row */
+  .snr-categories {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .snr-category span {
+    font-size: 14.5px !important;
+    line-height: 1.35 !important;
+    white-space: normal !important;
+  }
+
+  /* Fix #15: Intentional card peek without slicing quick-view icons in carousels */
+  .snr-recent ul.products {
+    scroll-padding-inline: 14px;
+    padding-inline-end: 24px;
+  }
+
+  /* Fix #22: Keep back-to-top button from overlapping footer copyright text */
+  a.generate-back-to-top,
+  .snr-to-top,
+  button[aria-label*="العودة إلى أعلى"],
+  a[aria-label*="العودة إلى أعلى"] {
+    inset-block-end: 72px !important;
+  }
+  body.rux-sticky-atc-open a.generate-back-to-top,
+  body.rux-sticky-atc-open button[aria-label*="العودة إلى أعلى"],
+  body.rux-sticky-atc-open a[aria-label*="العودة إلى أعلى"] {
+    inset-block-end: 88px !important;
+  }
+  .site-info,
+  .snr-footer-band,
+  footer[role="contentinfo"] {
+    padding-block-end: 74px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rux-announce-item.is-active,
+  .rux-wa-float,
+  .rux-gg-tile,
+  .rux-size-input + label {
+    animation: none !important;
+    transition: none !important;
+  }
+}
