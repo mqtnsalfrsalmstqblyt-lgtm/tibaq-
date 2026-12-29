@@ -36,6 +36,9 @@ add_action( 'admin_notices', static function (): void {
 		echo '<div class="notice notice-error"><p><strong>متجر فلوله:</strong> يرجى تفعيل إضافة <strong>WooCommerce</strong> أولاً لتشغيل المتجر.</p></div>';
 		return;
 	}
+	if ( defined( 'SF_ENGINE_VERSION' ) ) {
+		echo '<div class="notice notice-warning"><p><strong>تنبيه تعارض (فلوله):</strong> النسخة القديمة من إضافة «فلوله للعبايات» ما زالت مفعّلة مع <strong>متجر فلوله v' . esc_html( VERSION ) . '</strong>، ما يسبب تكرار الفوتر وزر واتساب وبوابة الدفع. يرجى <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '"><strong>تعطيل الإضافة القديمة من صفحة الإضافات</strong></a>.</p></div>';
+	}
 	if ( get_transient( 'falulah_store_activated' ) ) {
 		delete_transient( 'falulah_store_activated' );
 		echo '<div class="notice notice-success is-dismissible"><p><strong>تم تفعيل متجر فلوله للعبايات والأزياء النسائية (v' . esc_html( VERSION ) . ') بنجاح.</strong> افتحي <a href="' . esc_url( admin_url( 'admin.php?page=falulah-store' ) ) . '"><strong>لوحة متجر فلوله</strong></a> للتهيئة الفورية وإطلاق المتجر خلال ثوانٍ.</p></div>';

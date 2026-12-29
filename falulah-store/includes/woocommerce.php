@@ -149,7 +149,7 @@ function render_wc_header_bar(): void {
 				</span>
 			</a>
 			<nav class="falulah-wc-nav" aria-label="التنقل السريع">
-				<a class="falulah-wc-back" href="<?php echo esc_url( home_url( '/' ) ); ?>">← العودة للمتجر</a>
+				<a class="falulah-wc-back" href="<?php echo esc_url( home_url( '/' ) ); ?>">← المتجر</a>
 				<?php if ( ! $on_cart ) : ?>
 					<a href="<?php echo esc_url( $cart_url ); ?>">السلة (<?php echo (int) $cart_count; ?>)</a>
 				<?php endif; ?>
@@ -434,3 +434,26 @@ add_action( 'woocommerce_checkout_init', static function (): void {
 		}
 	}
 } );
+
+/**
+ * Automatically prefer Free Shipping whenever the order qualifies (hides paid flat_rate so Cart Drawer & Checkout immediately reflect 0 SAR shipping).
+ */
+add_filter( 'woocommerce_package_rates', static function ( array $rates ): array {
+	$free = [];
+	foreach ( $rates as $rate_id => $rate ) {
+		if ( isset( $rate->method_id ) && 'free_shipping' === $rate->method_id ) {
+			$free[ $rate_id ] = $rate;
+		}
+	}
+	if ( empty( $free ) ) {
+		return $rates;
+	}
+	// Preserve local_pickup alongside free_shipping if merchant enabled it; hide paid flat_rate.
+	foreach ( $rates as $rate_id => $rate ) {
+		if ( isset( $rate->method_id ) && 'local_pickup' === $rate->method_id ) {
+			$free[ $rate_id ] = $rate;
+		}
+	}
+	return $free;
+}, 100 );
+
