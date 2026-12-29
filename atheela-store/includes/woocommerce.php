@@ -20,18 +20,47 @@ function is_atheela_wc_page(): bool {
 		|| ( function_exists( 'is_account_page' ) && is_account_page() );
 }
 
+/**
+ * Determine whether current request is one of the store's legal/policy pages (Shipping, Returns, Terms, Privacy).
+ */
+function is_atheela_policy_page(): bool {
+	if ( ! is_page() ) {
+		return false;
+	}
+	$opts = get_settings();
+	if ( empty( $opts['skin_wc_pages'] ) ) {
+		return false;
+	}
+	$slugs = [ 'shipping-delivery', 'returns-exchange', 'terms-conditions', 'privacy-policy' ];
+	if ( is_page( $slugs ) ) {
+		return true;
+	}
+	$qid = (int) get_queried_object_id();
+	return $qid > 0 && in_array( $qid, policy_page_ids(), true );
+}
+
+/**
+ * Any WooCommerce or store policy page that should wear the unified Atheela brand chrome.
+ */
+function is_atheela_branded_page(): bool {
+	return is_atheela_wc_page() || is_atheela_policy_page();
+}
+
 add_filter( 'body_class', static function ( array $classes ): array {
-	if ( ! should_render_storefront() && is_atheela_wc_page() ) {
+	if ( ! should_render_storefront() && is_atheela_branded_page() ) {
 		$classes[] = 'atheela-wc-page';
+		if ( is_atheela_policy_page() ) {
+			$classes[] = 'atheela-policy-page';
+		}
 	}
 	return $classes;
 } );
 
 /**
- * Replace default site title (e.g. "Level Knot") with configured store name on WooCommerce pages.
+ * Replace default site title (e.g. "Level Knot") with configured store name on WooCommerce & policy pages.
  */
 add_filter( 'document_title_parts', static function ( array $parts ): array {
-	if ( ! should_render_storefront() && is_atheela_wc_page() ) {
+	if ( ! should_render_storefront() && is_atheela_branded_page() ) {
 		$opts          = get_settings();
 		$parts['site'] = $opts['name'];
 	}
@@ -39,17 +68,30 @@ add_filter( 'document_title_parts', static function ( array $parts ): array {
 }, 20 );
 
 /**
- * Remove GeneratePress blog sidebars on Checkout, Cart, Account, and Single Product pages so forms never overflow.
+ * Remove GeneratePress blog sidebars on Checkout, Cart, Account, Single Product, and Policy pages.
  */
 add_filter( 'generate_sidebar_layout', static function ( string $layout ): string {
-	if ( ! should_render_storefront() && is_atheela_wc_page() ) {
+	if ( ! should_render_storefront() && is_atheela_branded_page() ) {
 		return 'no-sidebar';
 	}
 	return $layout;
 }, 99 );
 
+/**
+ * Output branded inline SVG favicon on WooCommerce & policy pages when no WordPress Site Icon is set.
+ */
+add_action( 'wp_head', static function () {
+	if ( should_render_storefront() || ! is_atheela_branded_page() ) {
+		return;
+	}
+	$fav = favicon_link_html();
+	if ( '' !== $fav ) {
+		echo $fav . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+}, 5 );
+
 add_action( 'wp_enqueue_scripts', static function () {
-	if ( should_render_storefront() || ! is_atheela_wc_page() ) {
+	if ( should_render_storefront() || ! is_atheela_branded_page() ) {
 		return;
 	}
 	$base = plugin_dir_url( PLUGIN_FILE );
@@ -69,11 +111,11 @@ function render_brand_mark_html( array $opts ): string {
 }
 
 /**
- * Render the cohesive airy Atheela header across ALL Classic & Block WooCommerce pages.
+ * Render the cohesive airy Atheela header across ALL Classic, Block WooCommerce, and Policy pages.
  */
 function render_wc_header_bar(): void {
 	static $printed = false;
-	if ( $printed || should_render_storefront() || ! is_atheela_wc_page() ) {
+	if ( $printed || should_render_storefront() || ! is_atheela_branded_page() ) {
 		return;
 	}
 	$printed     = true;
@@ -81,6 +123,8 @@ function render_wc_header_bar(): void {
 	$cart_count  = ( function_exists( 'WC' ) && WC()->cart ) ? (int) WC()->cart->get_cart_contents_count() : 0;
 	$cart_url    = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
 	$account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
+	$on_cart     = function_exists( 'is_cart' ) && is_cart();
+	$on_account  = function_exists( 'is_account_page' ) && is_account_page();
 	?>
 	<header class="atheela-wc-header" dir="rtl" lang="ar" aria-label="رأس المتجر">
 		<div class="atheela-wc-header-inner">
@@ -93,10 +137,10 @@ function render_wc_header_bar(): void {
 			</a>
 			<nav class="atheela-wc-nav" aria-label="التنقل السريع">
 				<a class="atheela-wc-back" href="<?php echo esc_url( home_url( '/' ) ); ?>">← العودة للمتجر</a>
-				<?php if ( ! is_cart() ) : ?>
+				<?php if ( ! $on_cart ) : ?>
 					<a href="<?php echo esc_url( $cart_url ); ?>">السلة (<?php echo (int) $cart_count; ?>)</a>
 				<?php endif; ?>
-				<?php if ( ! is_account_page() ) : ?>
+				<?php if ( ! $on_account ) : ?>
 					<a href="<?php echo esc_url( $account_url ); ?>">حسابي</a>
 				<?php endif; ?>
 			</nav>
@@ -109,14 +153,15 @@ add_action( 'wp_body_open', __NAMESPACE__ . '\\render_wc_header_bar', 5 );
 add_action( 'woocommerce_before_main_content', __NAMESPACE__ . '\\render_wc_header_bar', 5 );
 
 /**
- * Render the cohesive branded Atheela footer on WooCommerce Checkout, Cart, Account & Product pages.
+ * Render the cohesive branded Atheela footer on WooCommerce & Store Policy pages.
  */
 function render_wc_footer_bar(): void {
-	if ( should_render_storefront() || ! is_atheela_wc_page() ) {
+	if ( should_render_storefront() || ! is_atheela_branded_page() ) {
 		return;
 	}
 	$opts        = get_settings();
 	$policies    = footer_policy_links();
+	$pay_badges  = ! empty( $opts['show_trust_badges'] ) ? active_payment_badges( $opts ) : [];
 	$cart_url    = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
 	$account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
 	?>
@@ -141,12 +186,13 @@ function render_wc_footer_bar(): void {
 				<?php endif; ?>
 			</nav>
 		</div>
-		<?php if ( ! empty( $opts['show_trust_badges'] ) || ! empty( $opts['cr_number'] ) || ! empty( $opts['footer_note'] ) ) : ?>
+		<?php if ( ! empty( $pay_badges ) || ! empty( $opts['cr_number'] ) || ! empty( $opts['footer_note'] ) ) : ?>
 			<div class="atheela-wc-footer-bottom">
-				<?php if ( ! empty( $opts['show_trust_badges'] ) ) : ?>
-					<div class="atheela-pay-badges" aria-label="وسائل الدفع المدعومة">
-						<span>مدى</span><span>Apple Pay</span><span>Visa</span><span>Mastercard</span><span>الدفع عند الاستلام</span>
-						<?php if ( ! empty( $opts['whatsapp'] ) ) : ?><span>الطلب عبر واتساب</span><?php endif; ?>
+				<?php if ( ! empty( $pay_badges ) ) : ?>
+					<div class="atheela-pay-badges" aria-label="وسائل الدفع المفعّلة">
+						<?php foreach ( $pay_badges as $badge ) : ?>
+							<span><?php echo esc_html( $badge ); ?></span>
+						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
 				<p class="atheela-wc-copy">

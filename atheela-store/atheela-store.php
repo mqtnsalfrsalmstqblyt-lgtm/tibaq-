@@ -2,7 +2,7 @@
 /**
  * Plugin Name: أثيلة — متجر إلكتروني متكامل (Atheela Store)
  * Description: متجر WooCommerce عربي متكامل وجاهز للبيع والإطلاق — واجهة عامة هادئة متوازنة، سلة حقيقية، منتجات بسيطة ومتغيرة، كوبونات، صفحات سياسات، وتهيئة فورية للسوق السعودي والخليجي.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -13,7 +13,7 @@ namespace Tibaq\Atheela\Store;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '1.1.0';
+const VERSION     = '1.1.1';
 const OPTION_KEY  = 'atheela_store_settings';
 const NONCE_ACT   = 'atheela_store_action';
 const PLUGIN_FILE = __FILE__;

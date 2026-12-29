@@ -1,6 +1,6 @@
 <?php
 /**
- * Complete public storefront template for Atheela Store v1.1.0.
+ * Complete public storefront template for Atheela Store v1.1.1.
  *
  * @package Tibaq\Atheela\Store
  */
@@ -14,16 +14,21 @@ $categories = catalog_categories();
 $cart       = serialize_cart();
 $currency   = currency_config();
 $policies   = footer_policy_links();
+$pay_badges = ! empty( $opts['show_trust_badges'] ) ? active_payment_badges( $opts ) : [];
 $logo_url   = brand_logo_url( $opts );
 $base_url   = plugin_dir_url( PLUGIN_FILE );
 $ver        = rawurlencode( VERSION );
 $feature    = $catalog['products'][0] ?? null;
 
-$hero_img = placeholder_url();
+$hero_img = default_hero_url();
 if ( ! empty( $opts['hero_image_id'] ) ) {
 	$hero_img = image_url( (int) $opts['hero_image_id'], [ 'large', 'full' ], $hero_img );
 } elseif ( $feature && ! empty( $feature['image'] ) ) {
-	$hero_img = $feature['image'];
+	$first_wc  = function_exists( 'wc_get_product' ) ? wc_get_product( (int) $feature['id'] ) : null;
+	$first_iid = $first_wc instanceof \WC_Product ? (int) $first_wc->get_image_id() : 0;
+	if ( $first_iid > 0 && ! is_generated_demo_image( $first_iid ) ) {
+		$hero_img = $feature['image'];
+	}
 }
 
 $checkout_url = function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' );
@@ -86,6 +91,7 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
 <meta property="og:image" content="<?php echo esc_url( $hero_img ); ?>">
 <title><?php echo esc_html( $opts['name'] . ' — ' . $opts['category'] ); ?></title>
 <?php if ( function_exists( 'wp_site_icon' ) ) : wp_site_icon(); endif; ?>
+<?php echo favicon_link_html( $opts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 <link rel="preload" href="<?php echo esc_url( $hero_img ); ?>" as="image" fetchpriority="high">
 <link rel="preload" href="<?php echo esc_url( $base_url . 'assets/fonts/Tajawal-Bold.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="<?php echo esc_url( $base_url . 'assets/fonts/Tajawal-Regular.woff2' ); ?>" as="font" type="font/woff2" crossorigin>
@@ -220,10 +226,11 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
     </nav>
   </div>
   <div class="wrap footer-bottom">
-    <?php if ( ! empty( $opts['show_trust_badges'] ) ) : ?>
-      <div class="pay-badges" aria-label="وسائل الدفع المدعومة">
-        <span>مدى</span><span>Apple Pay</span><span>Visa</span><span>Mastercard</span><span>الدفع عند الاستلام</span>
-        <?php if ( ! empty( $opts['whatsapp'] ) ) : ?><span>الطلب عبر واتساب</span><?php endif; ?>
+    <?php if ( ! empty( $pay_badges ) ) : ?>
+      <div class="pay-badges" aria-label="وسائل الدفع المفعّلة">
+        <?php foreach ( $pay_badges as $badge ) : ?>
+          <span><?php echo esc_html( $badge ); ?></span>
+        <?php endforeach; ?>
       </div>
     <?php endif; ?>
     <p class="footer-meta">
@@ -302,6 +309,14 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
     </form>
     <div id="couponTags" class="coupon-tags" hidden></div>
     <p id="cartMsg" role="status" hidden></p>
+    <div id="cartSubtotalRow" class="sub-line is-neutral" hidden>
+      <span>المجموع الفرعي</span>
+      <b id="cartSubtotal"></b>
+    </div>
+    <div id="cartShippingRow" class="sub-line is-neutral" hidden>
+      <span>الشحن</span>
+      <b id="cartShipping"></b>
+    </div>
     <div id="cartDiscountRow" class="sub-line" hidden>
       <span>الخصم</span>
       <b id="cartDiscount"></b>

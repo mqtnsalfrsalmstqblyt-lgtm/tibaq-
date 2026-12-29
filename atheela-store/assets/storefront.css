@@ -901,8 +901,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--night) 58%, transparent)
 
 #cartMsg { font-size: .88rem; font-weight: 500; margin: 0 0 8px; color: var(--sale-ink); }
 #cartMsg.is-ok { color: var(--ok-ink); }
-.sub-line { display: flex; justify-content: space-between; font-size: .92rem; color: var(--ok-ink); margin-bottom: 4px; font-weight: 700; }
-.total-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; font-weight: 700; }
+.sub-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; color: var(--ok-ink); margin-bottom: 5px; font-weight: 700; }
+.sub-line.is-neutral { color: var(--muted); font-weight: 500; }
+.sub-line.is-neutral b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.sub-line.is-free b { color: var(--ok-ink); }
+.total-line { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 6px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
 .total-line b { font-size: 1.35rem; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tax-note { font-size: .84rem; color: var(--muted); margin: 0 0 10px; }
 .checkout-cta { background: var(--night); color: #ffffff; }

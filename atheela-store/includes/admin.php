@@ -49,9 +49,39 @@ add_action( 'admin_notices', static function () {
 } );
 
 /**
- * Helper: generate tasteful studio-toned PNG product artwork in Media Library via GD.
+ * Infer the most fitting jewelry studio motif from a product's name and categories.
  */
-function create_studio_demo_image( string $slug, array $rgb, int $variant = 0 ): int {
+function detect_jewelry_motif( \WC_Product $p ): string {
+	$haystack = $p->get_name();
+	foreach ( (array) $p->get_category_ids() as $cid ) {
+		$term = get_term( (int) $cid, 'product_cat' );
+		if ( $term instanceof \WP_Term ) {
+			$haystack .= ' ' . $term->name . ' ' . $term->slug;
+		}
+	}
+	$haystack = mb_strtolower( $haystack, 'UTF-8' );
+	if ( preg_match( '/خاتم|خواتم|دبل|ring/u', $haystack ) ) {
+		return 'ring';
+	}
+	if ( preg_match( '/أقراط|اقراط|حلق|قرط|earring/u', $haystack ) ) {
+		return 'earrings';
+	}
+	if ( preg_match( '/سوار|أساور|اساور|بنجرة|bracelet|bangle/u', $haystack ) ) {
+		return 'bracelet';
+	}
+	if ( preg_match( '/هدية|هدايا|طقم|بوكس|علبة|gift|set/u', $haystack ) ) {
+		return 'gift';
+	}
+	if ( preg_match( '/بروش|دبوس|نجمة|brooch|pin/u', $haystack ) ) {
+		return 'brooch';
+	}
+	return 'necklace';
+}
+
+/**
+ * Helper: render a 2x supersampled light-editorial jewelry studio PNG in the Media Library via GD.
+ */
+function create_studio_demo_image( string $slug, string $motif = 'necklace' ): int {
 	if ( ! function_exists( 'imagecreatetruecolor' ) ) {
 		return 0;
 	}
@@ -59,52 +89,231 @@ function create_studio_demo_image( string $slug, array $rgb, int $variant = 0 ):
 	if ( ! empty( $upload['error'] ) ) {
 		return 0;
 	}
-	$file = trailingslashit( $upload['path'] ) . sanitize_file_name( $slug . '-' . wp_generate_password( 4, false, false ) . '.png' );
-	$im   = imagecreatetruecolor( 800, 600 );
+	$file = trailingslashit( $upload['path'] ) . sanitize_file_name( 'atheela-studio-' . $slug . '-' . wp_generate_password( 4, false, false ) . '.png' );
+
+	// Render at 2x (1600x1200) and downsample to 800x600 for crisp anti-aliased jewelry curves.
+	$w  = 1600;
+	$h  = 1200;
+	$im = imagecreatetruecolor( $w, $h );
 	if ( ! $im ) {
 		return 0;
 	}
+	imagealphablending( $im, true );
 
-	// Smooth vertical editorial gradient
-	$r1 = max( 0, min( 255, (int) $rgb[0] ) );
-	$g1 = max( 0, min( 255, (int) $rgb[1] ) );
-	$b1 = max( 0, min( 255, (int) $rgb[2] ) );
-	$r2 = max( 0, $r1 - 18 );
-	$g2 = max( 0, $g1 - 16 );
-	$b2 = max( 0, $b1 - 16 );
-	for ( $y = 0; $y < 600; $y++ ) {
-		$ratio = $y / 599;
-		$col   = imagecolorallocate(
+	$palettes = [
+		'necklace' => [ [ 250, 242, 246 ], [ 240, 227, 234 ] ],
+		'earrings' => [ [ 250, 244, 239 ], [ 241, 231, 223 ] ],
+		'bracelet' => [ [ 244, 241, 249 ], [ 233, 227, 241 ] ],
+		'gift'     => [ [ 249, 240, 244 ], [ 239, 224, 232 ] ],
+		'brooch'   => [ [ 248, 244, 238 ], [ 238, 231, 222 ] ],
+		'ring'     => [ [ 249, 243, 246 ], [ 240, 229, 235 ] ],
+	];
+	$pal = $palettes[ $motif ] ?? $palettes['necklace'];
+
+	// Smooth vertical luxury plaster gradient
+	for ( $y = 0; $y < $h; $y++ ) {
+		$t   = $y / ( $h - 1 );
+		$col = imagecolorallocate(
 			$im,
-			(int) round( $r1 + ( $r2 - $r1 ) * $ratio ),
-			(int) round( $g1 + ( $g2 - $g1 ) * $ratio ),
-			(int) round( $b1 + ( $b2 - $b1 ) * $ratio )
+			(int) round( $pal[0][0] + ( $pal[1][0] - $pal[0][0] ) * $t ),
+			(int) round( $pal[0][1] + ( $pal[1][1] - $pal[0][1] ) * $t ),
+			(int) round( $pal[0][2] + ( $pal[1][2] - $pal[0][2] ) * $t )
 		);
-		imageline( $im, 0, $y, 799, $y, $col );
+		imageline( $im, 0, $y, $w - 1, $y, $col );
 	}
 
-	$gold  = imagecolorallocate( $im, 232, 198, 148 );
-	$blush = imagecolorallocate( $im, 239, 186, 205 );
-	$pearl = imagecolorallocate( $im, 250, 246, 248 );
+	// Soft radial studio spotlight
+	for ( $r = 760; $r >= 160; $r -= 60 ) {
+		$alpha = (int) round( 116 + ( $r / 760 ) * 10 );
+		$glow  = imagecolorallocatealpha( $im, 255, 255, 255, min( 126, $alpha ) );
+		imagefilledellipse( $im, 800, 520, $r * 2, (int) round( $r * 1.55 ), $glow );
+	}
 
-	imagesetthickness( $im, 7 );
-	if ( 0 === $variant % 3 ) {
-		imageellipse( $im, 400, 315, 220, 220, $gold );
-		imagefilledellipse( $im, 400, 205, 44, 44, $pearl );
-		imageellipse( $im, 400, 205, 52, 52, $blush );
-	} elseif ( 1 === $variant % 3 ) {
-		imagearc( $im, 400, 220, 300, 240, 15, 165, $gold );
-		imagefilledellipse( $im, 400, 340, 56, 56, $blush );
-		imagefilledellipse( $im, 400, 340, 26, 26, $pearl );
+	// Subtle editorial arch backdrop
+	$arch_line = imagecolorallocatealpha( $im, 196, 168, 182, 92 );
+	imagesetthickness( $im, 4 );
+	imagearc( $im, 800, 440, 920, 620, 180, 360, $arch_line );
+	imageline( $im, 340, 440, 340, 1020, $arch_line );
+	imageline( $im, 1260, 440, 1260, 1020, $arch_line );
+
+	// Shared luxury jewelry colors
+	$shadow   = imagecolorallocatealpha( $im, 118, 86, 104, 104 );
+	$shadow2  = imagecolorallocatealpha( $im, 118, 86, 104, 115 );
+	$gold_dk  = imagecolorallocate( $im, 168, 121, 56 );
+	$gold_mid = imagecolorallocate( $im, 206, 160, 92 );
+	$gold_lt  = imagecolorallocate( $im, 240, 212, 162 );
+	$pearl_sh = imagecolorallocate( $im, 214, 198, 206 );
+	$pearl_md = imagecolorallocate( $im, 246, 240, 243 );
+	$pearl_hi = imagecolorallocate( $im, 255, 255, 255 );
+	$blush    = imagecolorallocate( $im, 239, 186, 205 );
+	$blush_lt = imagecolorallocate( $im, 247, 212, 224 );
+	$velvet   = imagecolorallocate( $im, 58, 39, 68 );
+	$velvet_l = imagecolorallocate( $im, 78, 53, 90 );
+
+	$draw_pearl = static function ( $img, int $cx, int $cy, int $d ) use ( $pearl_sh, $pearl_md, $pearl_hi, $gold_mid ): void {
+		imagefilledellipse( $img, $cx, $cy, $d, $d, $pearl_sh );
+		imagefilledellipse( $img, $cx - (int) round( $d * 0.04 ), $cy - (int) round( $d * 0.04 ), (int) round( $d * 0.90 ), (int) round( $d * 0.90 ), $pearl_md );
+		imagefilledellipse( $img, $cx - (int) round( $d * 0.16 ), $cy - (int) round( $d * 0.18 ), (int) round( $d * 0.34 ), (int) round( $d * 0.28 ), $pearl_hi );
+		imagesetthickness( $img, 3 );
+		imageellipse( $img, $cx, $cy, $d, $d, $gold_mid );
+	};
+
+	$draw_sparkle = static function ( $img, int $cx, int $cy, int $r, $col ): void {
+		$s = (int) round( $r * 0.22 );
+		imagefilledpolygon( $img, [
+			$cx, $cy - $r,
+			$cx + $s, $cy - $s,
+			$cx + $r, $cy,
+			$cx + $s, $cy + $s,
+			$cx, $cy + $r,
+			$cx - $s, $cy + $s,
+			$cx - $r, $cy,
+			$cx - $s, $cy - $s,
+		], $col );
+	};
+
+	// Floor tabletop shadow
+	imagefilledellipse( $im, 800, 965, 560, 64, $shadow2 );
+	imagefilledellipse( $im, 800, 965, 360, 36, $shadow );
+
+	if ( 'ring' === $motif ) {
+		// Sculpted gold solitaire pearl ring
+		imagesetthickness( $im, 28 );
+		imageellipse( $im, 800, 680, 440, 390, $gold_dk );
+		imagesetthickness( $im, 16 );
+		imageellipse( $im, 796, 676, 440, 390, $gold_mid );
+		imagesetthickness( $im, 6 );
+		imageellipse( $im, 792, 672, 434, 384, $gold_lt );
+		// Bezel collar & side diamonds
+		imagefilledellipse( $im, 800, 488, 178, 70, $gold_dk );
+		imagefilledellipse( $im, 800, 480, 166, 56, $gold_mid );
+		imagefilledellipse( $im, 702, 486, 36, 36, $pearl_hi );
+		imageellipse( $im, 702, 486, 38, 38, $gold_mid );
+		imagefilledellipse( $im, 898, 486, 36, 36, $pearl_hi );
+		imageellipse( $im, 898, 486, 38, 38, $gold_mid );
+		// Hero natural pearl
+		$draw_pearl( $im, 800, 430, 164 );
+		$draw_sparkle( $im, 1020, 380, 32, $gold_mid );
+		$draw_sparkle( $im, 580, 440, 22, $gold_lt );
+	} elseif ( 'earrings' === $motif ) {
+		// Graceful matched pair of pearl-drop gold earrings
+		foreach ( [ 610, 990 ] as $ex ) {
+			// Stud post + zircon top
+			imagefilledellipse( $im, $ex, 350, 64, 64, $gold_mid );
+			imagefilledellipse( $im, $ex, 350, 42, 42, $pearl_hi );
+			// Slender gold drop bar
+			imagesetthickness( $im, 10 );
+			imageline( $im, $ex, 382, $ex, 505, $gold_dk );
+			imagesetthickness( $im, 5 );
+			imageline( $im, $ex - 2, 382, $ex - 2, 505, $gold_lt );
+			// Open teardrop golden frame (pointed arch + soft bottom curve)
+			imagesetthickness( $im, 16 );
+			imagearc( $im, $ex, 650, 220, 280, 0, 180, $gold_dk );
+			imagesetthickness( $im, 9 );
+			imagearc( $im, $ex - 2, 648, 220, 280, 0, 180, $gold_mid );
+			imagesetthickness( $im, 14 );
+			imageline( $im, $ex, 495, $ex - 110, 650, $gold_dk );
+			imageline( $im, $ex, 495, $ex + 110, 650, $gold_dk );
+			imagesetthickness( $im, 7 );
+			imageline( $im, $ex, 495, $ex - 108, 650, $gold_lt );
+			imageline( $im, $ex, 495, $ex + 108, 650, $gold_lt );
+			// Suspended luminous pearl inside drop
+			$draw_pearl( $im, $ex, 695, 114 );
+		}
+		$draw_sparkle( $im, 800, 320, 28, $gold_mid );
+	} elseif ( 'bracelet' === $motif ) {
+		// Sculpted oval tennis cuff bracelet studded with zircon stones
+		imagesetthickness( $im, 34 );
+		imageellipse( $im, 800, 620, 760, 420, $gold_dk );
+		imagesetthickness( $im, 20 );
+		imageellipse( $im, 798, 616, 760, 420, $gold_mid );
+		imagesetthickness( $im, 7 );
+		imageellipse( $im, 795, 610, 752, 412, $gold_lt );
+		// Tennis zircon stones along the front half
+		for ( $i = 0; $i < 13; $i++ ) {
+			$ang = deg2rad( 12 + $i * 13 );
+			$sx  = (int) round( 800 + cos( $ang ) * 380 );
+			$sy  = (int) round( 620 + sin( $ang ) * 210 );
+			imagefilledellipse( $im, $sx, $sy, 46, 46, $gold_dk );
+			imagefilledellipse( $im, $sx, $sy, 34, 34, $pearl_hi );
+			imagefilledellipse( $im, $sx - 4, $sy - 4, 14, 14, $blush_lt );
+		}
+		$draw_sparkle( $im, 1130, 430, 34, $gold_mid );
+		$draw_sparkle( $im, 470, 490, 24, $gold_lt );
+	} elseif ( 'gift' === $motif ) {
+		// Chic velvet luxury gift box with silk blush ribbon & bow
+		// Box base
+		imagefilledrectangle( $im, 490, 520, 1110, 910, $velvet );
+		// Box lid overhanging slightly
+		imagefilledrectangle( $im, 462, 442, 1138, 550, $velvet_l );
+		imagesetthickness( $im, 5 );
+		imageline( $im, 462, 550, 1138, 550, $gold_mid );
+		// Vertical silk blush ribbon
+		imagefilledrectangle( $im, 756, 442, 844, 910, $blush );
+		imagefilledrectangle( $im, 774, 442, 792, 910, $blush_lt );
+		// Sculpted silk ribbon bow loops
+		imagefilledellipse( $im, 704, 392, 170, 100, $blush );
+		imagefilledellipse( $im, 710, 396, 100, 44, $velvet_l );
+		imagefilledellipse( $im, 896, 392, 170, 100, $blush );
+		imagefilledellipse( $im, 890, 396, 100, 44, $velvet_l );
+		imagefilledellipse( $im, 800, 424, 92, 68, $blush_lt );
+		// Subtle golden corner monogram & sparkle
+		$draw_sparkle( $im, 1160, 360, 34, $gold_mid );
+		$draw_sparkle( $im, 430, 420, 24, $gold_mid );
+		$draw_pearl( $im, 800, 424, 42 );
+	} elseif ( 'brooch' === $motif ) {
+		// Ornate 8-point celestial gold starburst brooch with central pearl
+		$cx = 800;
+		$cy = 590;
+		for ( $i = 0; $i < 8; $i++ ) {
+			$ang  = deg2rad( $i * 45 );
+			$len  = ( 0 === $i % 2 ) ? 320 : 215;
+			$wid  = ( 0 === $i % 2 ) ? 46 : 32;
+			$perp = $ang + M_PI_2;
+			$pts  = [
+				(int) round( $cx + cos( $ang ) * $len ), (int) round( $cy + sin( $ang ) * $len ),
+				(int) round( $cx + cos( $perp ) * $wid ), (int) round( $cy + sin( $perp ) * $wid ),
+				(int) round( $cx - cos( $ang ) * 40 ), (int) round( $cy - sin( $ang ) * 40 ),
+				(int) round( $cx - cos( $perp ) * $wid ), (int) round( $cy - sin( $perp ) * $wid ),
+			];
+			imagefilledpolygon( $im, $pts, ( 0 === $i % 2 ) ? $gold_mid : $gold_dk );
+			// Tip zircon dot
+			$tx = (int) round( $cx + cos( $ang ) * ( $len + 18 ) );
+			$ty = (int) round( $cy + sin( $ang ) * ( $len + 18 ) );
+			imagefilledellipse( $im, $tx, $ty, 26, 26, $gold_lt );
+			imagefilledellipse( $im, $tx, $ty, 14, 14, $pearl_hi );
+		}
+		imagefilledellipse( $im, $cx, $cy, 194, 194, $gold_dk );
+		imagefilledellipse( $im, $cx, $cy, 174, 174, $gold_lt );
+		$draw_pearl( $im, $cx, $cy, 142 );
 	} else {
-		imageellipse( $im, 330, 300, 130, 190, $gold );
-		imageellipse( $im, 470, 300, 130, 190, $gold );
-		imagefilledellipse( $im, 330, 365, 32, 32, $pearl );
-		imagefilledellipse( $im, 470, 365, 32, 32, $pearl );
+		// Necklace: delicate draped golden double chain + golden crescent + suspended pearl
+		imagesetthickness( $im, 12 );
+		imagearc( $im, 800, 120, 880, 940, 22, 158, $gold_dk );
+		imagesetthickness( $im, 6 );
+		imagearc( $im, 798, 118, 880, 940, 22, 158, $gold_lt );
+		imagesetthickness( $im, 6 );
+		imagearc( $im, 800, 90, 740, 820, 26, 154, $gold_mid );
+		// Pendant bail
+		imagesetthickness( $im, 10 );
+		imageellipse( $im, 800, 608, 34, 48, $gold_dk );
+		// Crescent moon formed by gold disc + soft backdrop cutout circle
+		$cutout = imagecolorallocate( $im, $pal[0][0], $pal[0][1], $pal[0][2] );
+		imagefilledellipse( $im, 800, 725, 224, 224, $gold_mid );
+		imagefilledellipse( $im, 838, 702, 174, 174, $cutout );
+		// Luminous pearl nestled inside crescent
+		$draw_pearl( $im, 822, 718, 96 );
+		$draw_sparkle( $im, 1030, 560, 30, $gold_mid );
+		$draw_sparkle( $im, 560, 610, 22, $gold_lt );
 	}
 
-	$saved = imagepng( $im, $file, 6 );
+	// Downsample 2x -> 800x600 for silky anti-aliased output
+	$out = imagecreatetruecolor( 800, 600 );
+	imagecopyresampled( $out, $im, 0, 0, 0, 0, 800, 600, $w, $h );
 	imagedestroy( $im );
+
+	$saved = imagepng( $out, $file, 7 );
+	imagedestroy( $out );
 	if ( ! $saved ) {
 		return 0;
 	}
@@ -117,6 +326,7 @@ function create_studio_demo_image( string $slug, array $rgb, int $variant = 0 ):
 	if ( is_wp_error( $att_id ) || ! $att_id ) {
 		return 0;
 	}
+	update_post_meta( $att_id, '_atheela_demo_art', 'v2' );
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	$meta = wp_generate_attachment_metadata( $att_id, $file );
 	if ( is_array( $meta ) ) {
@@ -311,11 +521,11 @@ add_action( 'admin_post_atheela_store_seed_demo', static function () {
 	};
 
 	$simple_items = [
-		[ 'سلسال همسة قمر مطلي ذهب', 'سلاسل', '145', '', 12, [ 46, 36, 62 ], 1, 'سلسال ناعم يومي بتصميم هلال مصقول ومقاوم للبهتان، مثالي للارتداء اليومي والمناسبات.' ],
-		[ 'أقراط بتلة الورد المرصّعة بالزركون', 'أقراط', '160', '120', 8, [ 66, 36, 54 ], 2, 'أقراط خفيفة الوزن مرصّعة بحبات زركون نقية ومشبك مريح للارتداء الطويل.' ],
-		[ 'سوار تينيس كلاسيك فاخر', 'أساور', '215', '', 6, [ 36, 52, 56 ], 0, 'سوار أنيق مرصّع بأحجار متناسقة وقفل أمان مزدوج يضفي بريقاً راقياً على معصمكِ.' ],
-		[ 'طقم هدية أثيلة المخملي مع بطاقة', 'هدايا', '399', '340', 5, [ 56, 30, 52 ], 1, 'طقم إكسسوارات متكامل جاهز للإهداء في علبة مخملية وكيس هدايا أنيق.' ],
-		[ 'بروش نجمة الليل الذهبي', 'إكسسوارات', '95', '', 15, [ 40, 32, 56 ], 2, 'بروش أنيق يضيف لمسة فخامة هادئة على العبايات والجاكيتات.' ],
+		[ 'سلسال همسة قمر مطلي ذهب', 'سلاسل', '145', '', 12, 'necklace', 'سلسال ناعم يومي بتصميم هلال مصقول ومقاوم للبهتان، مثالي للارتداء اليومي والمناسبات.' ],
+		[ 'أقراط بتلة الورد المرصّعة بالزركون', 'أقراط', '160', '120', 8, 'earrings', 'أقراط خفيفة الوزن مرصّعة بحبات زركون نقية ومشبك مريح للارتداء الطويل.' ],
+		[ 'سوار تينيس كلاسيك فاخر', 'أساور', '215', '', 6, 'bracelet', 'سوار أنيق مرصّع بأحجار متناسقة وقفل أمان مزدوج يضفي بريقاً راقياً على معصمكِ.' ],
+		[ 'طقم هدية أثيلة المخملي مع بطاقة', 'هدايا', '399', '340', 5, 'gift', 'طقم إكسسوارات متكامل جاهز للإهداء في علبة مخملية وكيس هدايا أنيق.' ],
+		[ 'بروش نجمة الليل الذهبي', 'إكسسوارات', '95', '', 15, 'brooch', 'بروش أنيق يضيف لمسة فخامة هادئة على العبايات والجاكيتات.' ],
 	];
 
 	foreach ( $simple_items as $idx => $item ) {
@@ -323,8 +533,8 @@ add_action( 'admin_post_atheela_store_seed_demo', static function () {
 		$p->set_name( $item[0] );
 		$p->set_status( 'publish' );
 		$p->set_catalog_visibility( 'visible' );
-		$p->set_short_description( $item[7] );
-		$p->set_description( $item[7] );
+		$p->set_short_description( $item[6] );
+		$p->set_description( $item[6] );
 		$p->set_regular_price( $item[2] );
 		if ( '' !== $item[3] ) {
 			$p->set_sale_price( $item[3] );
@@ -336,7 +546,7 @@ add_action( 'admin_post_atheela_store_seed_demo', static function () {
 		if ( $cat_id > 0 ) {
 			$p->set_category_ids( [ $cat_id ] );
 		}
-		$img_id = create_studio_demo_image( 'atheela-demo-' . ( $idx + 1 ), $item[5], $item[6] );
+		$img_id = create_studio_demo_image( 'demo-' . ( $idx + 1 ), $item[5] );
 		if ( $img_id > 0 ) {
 			$p->set_image_id( $img_id );
 		}
@@ -354,8 +564,8 @@ add_action( 'admin_post_atheela_store_seed_demo', static function () {
 	if ( $ring_cat > 0 ) {
 		$ring->set_category_ids( [ $ring_cat ] );
 	}
-	$ring_img = create_studio_demo_image( 'atheela-ring-main', [ 58, 36, 60 ], 0 );
-	$ring_alt = create_studio_demo_image( 'atheela-ring-alt', [ 74, 46, 66 ], 1 );
+	$ring_img = create_studio_demo_image( 'ring-main', 'ring' );
+	$ring_alt = create_studio_demo_image( 'ring-gift', 'gift' );
 	if ( $ring_img > 0 ) {
 		$ring->set_image_id( $ring_img );
 	}
@@ -390,7 +600,8 @@ add_action( 'admin_post_atheela_store_seed_demo', static function () {
 } );
 
 /**
- * One-click attach studio demo images to published products that currently have NO image.
+ * One-click attach category-matched light studio artwork to products missing an image OR using legacy dark demo art.
+ * Never overwrites real merchant-uploaded photos.
  */
 add_action( 'admin_post_atheela_store_fill_images', static function () {
 	if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WooCommerce' ) ) {
@@ -398,21 +609,18 @@ add_action( 'admin_post_atheela_store_fill_images', static function () {
 	}
 	check_admin_referer( 'atheela_store_fill_images' );
 
-	$palettes = [
-		[ 58, 36, 60 ],
-		[ 46, 36, 62 ],
-		[ 66, 36, 54 ],
-		[ 36, 52, 56 ],
-		[ 56, 30, 52 ],
-		[ 40, 32, 56 ],
-	];
 	$products = wc_get_products( [ 'status' => 'publish', 'type' => [ 'simple', 'variable' ], 'limit' => 24 ] );
 	$filled   = 0;
-	foreach ( $products as $idx => $p ) {
-		if ( ! $p instanceof \WC_Product || (int) $p->get_image_id() > 0 ) {
+	foreach ( $products as $p ) {
+		if ( ! $p instanceof \WC_Product ) {
 			continue;
 		}
-		$img = create_studio_demo_image( 'atheela-art-' . $p->get_id(), $palettes[ $idx % count( $palettes ) ], $idx );
+		$cur_id = (int) $p->get_image_id();
+		if ( $cur_id > 0 && ! is_legacy_demo_image( $cur_id ) ) {
+			continue;
+		}
+		$motif = detect_jewelry_motif( $p );
+		$img   = create_studio_demo_image( 'p' . $p->get_id() . '-' . $motif, $motif );
 		if ( $img > 0 ) {
 			$p->set_image_id( $img );
 			$p->save();
@@ -440,9 +648,16 @@ function render_admin_page(): void {
 	$published_products = $wc_active ? wc_get_products( [ 'status' => 'publish', 'type' => [ 'simple', 'variable' ], 'limit' => 200 ] ) : [];
 	$product_count      = count( $published_products );
 	$missing_images     = 0;
+	$legacy_images      = 0;
 	foreach ( $published_products as $pp ) {
-		if ( $pp instanceof \WC_Product && (int) $pp->get_image_id() <= 0 ) {
+		if ( ! $pp instanceof \WC_Product ) {
+			continue;
+		}
+		$iid = (int) $pp->get_image_id();
+		if ( $iid <= 0 ) {
 			$missing_images++;
+		} elseif ( is_legacy_demo_image( $iid ) ) {
+			$legacy_images++;
 		}
 	}
 
@@ -462,11 +677,11 @@ function render_admin_page(): void {
 		'1'                => 'تم حفظ إعدادات المتجر وتحديث بوابة الدفع عبر واتساب بنجاح.',
 		'live'             => 'تم إلغاء وضع «قريباً» وأصبح المتجر متاحاً لجميع الزوار الآن!',
 		'quick_setup'      => 'تمت التهيئة الفورية بنجاح (نشر المتجر + مسافة العملة + الدفع عند الاستلام + منطقة الشحن).',
-		'seeded'           => 'تم إنشاء 6 منتجات تجريبية مع صور عرض أنيقة بنجاح.',
-		'images_filled'    => 'تم توليد صور عرض أنيقة للمنتجات التي كانت بلا صورة.',
-		'policies_created' => 'تم إنشاء صفحات السياسات الأربع ونشرها وربطها تلقائياً بالفوتر.',
+		'seeded'           => 'تم إنشاء 6 منتجات تجريبية مع صور استوديو فاتحة ومطابقة لكل قطعة بنجاح.',
+		'images_filled'    => 'تم توليد/ترقية صور العرض الفاتحة والمطابقة لكل قطعة بنجاح (دون المساس بصورك الحقيقية).',
+		'policies_created' => 'تم إنشاء صفحات السياسات الأربع ونشرها وربطها تلقائياً بالفوتر بهوية أثيلة.',
 		'policies_exist'   => 'صفحات السياسات موجودة بالفعل في الموقع.',
-		'has_products'     => 'المتجر يحتوي بالفعل على منتجات منشورة.',
+		'has_products'     => 'جميع المنتجات لديها صور محدثة بالفعل.',
 		'colors_reset'     => 'تمت استعادة لوحة الألوان الافتراضية.',
 	];
 
@@ -480,7 +695,7 @@ function render_admin_page(): void {
 		<div style="background:<?php echo esc_attr( $colors['night'] ); ?>;color:<?php echo esc_attr( $colors['paper'] ); ?>;padding:24px 28px;border-radius:22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
 			<div>
 				<h1 style="color:<?php echo esc_attr( $colors['pink'] ); ?>;margin:0 0 6px;padding:0;font-size:24px">متجر <?php echo esc_html( $opts['name'] ); ?> <span style="font-size:13px;opacity:.82;font-weight:400">v<?php echo esc_html( VERSION ); ?></span></h1>
-				<p style="margin:0;font-size:14px;opacity:.92">متجر WooCommerce تجاري متكامل — واجهة عامة للجميع، بوابة دفع عبر واتساب (Classic + Blocks)، كوبونات، وصفحات سياسات.</p>
+				<p style="margin:0;font-size:14px;opacity:.92">متجر WooCommerce تجاري متكامل — واجهة عامة للجميع، بوابة دفع عبر واتساب (Classic + Blocks)، كوبونات، وصفحات سياسات بهوية موحّدة.</p>
 			</div>
 			<div style="display:flex;gap:10px;flex-wrap:wrap">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank" rel="noopener" style="background:<?php echo esc_attr( $colors['pink'] ); ?>;color:<?php echo esc_attr( $colors['ink'] ); ?>;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px;font-size:14px">فتح المتجر للزوار ↗</a>
@@ -513,14 +728,16 @@ function render_admin_page(): void {
 					<?php endif; ?>
 				</div>
 
-				<div style="padding:14px;border-radius:14px;border:1px solid <?php echo $product_count > 0 && 0 === $missing_images ? '#badbcc' : '#ffe69c'; ?>;background:<?php echo $product_count > 0 && 0 === $missing_images ? '#f2fbf6' : '#fffdf2'; ?>">
+				<div style="padding:14px;border-radius:14px;border:1px solid <?php echo $product_count > 0 && 0 === $missing_images && 0 === $legacy_images ? '#badbcc' : '#ffe69c'; ?>;background:<?php echo $product_count > 0 && 0 === $missing_images && 0 === $legacy_images ? '#f2fbf6' : '#fffdf2'; ?>">
 					<div style="font-weight:700;margin-bottom:4px"><?php echo $product_count > 0 ? '✅ المنتجات (' . (int) $product_count . ')' : '⚠️ لا توجد منتجات'; ?></div>
 					<div style="font-size:13px;color:#555;margin-bottom:8px">
 						<?php
 						if ( 0 === $product_count ) {
-							echo 'أنشئ 6 منتجات تجريبية بصور عرض فورية.';
+							echo 'أنشئ 6 منتجات تجريبية بصور عرض فاتحة.';
 						} elseif ( $missing_images > 0 ) {
 							echo (int) $missing_images . ' منتج بلا صورة حالياً.';
+						} elseif ( $legacy_images > 0 ) {
+							echo (int) $legacy_images . ' منتج يستخدم صوراً قديمة يمكن ترقيتها بضغطة.';
 						} else {
 							echo 'جميع المنتجات جاهزة للعرض.';
 						}
@@ -528,8 +745,8 @@ function render_admin_page(): void {
 					</div>
 					<?php if ( 0 === $product_count && $wc_active ) : ?>
 						<a href="<?php echo esc_url( $seed_url ); ?>" class="button button-primary button-small">إنشاء 6 منتجات بصور</a>
-					<?php elseif ( $missing_images > 0 && $wc_active ) : ?>
-						<a href="<?php echo esc_url( $fill_imgs_url ); ?>" class="button button-primary button-small">توليد صور عرض فورية</a>
+					<?php elseif ( ( $missing_images > 0 || $legacy_images > 0 ) && $wc_active ) : ?>
+						<a href="<?php echo esc_url( $fill_imgs_url ); ?>" class="button button-primary button-small"><?php echo $legacy_images > 0 ? 'ترقية الصور للنسخة الفاتحة' : 'توليد صور عرض فورية'; ?></a>
 					<?php else : ?>
 						<a href="<?php echo esc_url( admin_url( 'post-new.php?post_type=product' ) ); ?>" class="button button-small">إضافة منتج</a>
 					<?php endif; ?>
@@ -543,7 +760,7 @@ function render_admin_page(): void {
 
 				<div style="padding:14px;border-radius:14px;border:1px solid <?php echo $policy_count >= 3 ? '#badbcc' : '#ffe69c'; ?>;background:<?php echo $policy_count >= 3 ? '#f2fbf6' : '#fffdf2'; ?>">
 					<div style="font-weight:700;margin-bottom:4px"><?php echo $policy_count >= 3 ? '✅ صفحات السياسات (' . (int) $policy_count . ')' : 'ℹ️ صفحات السياسات'; ?></div>
-					<div style="font-size:13px;color:#555;margin-bottom:8px"><?php echo $policy_count >= 3 ? 'تظهر تلقائياً في فوتر المتجر والدفع.' : 'أنشئ الشحن والاسترجاع والشروط بضغطة.'; ?></div>
+					<div style="font-size:13px;color:#555;margin-bottom:8px"><?php echo $policy_count >= 3 ? 'تظهر بهوية أثيلة في فوتر المتجر والدفع.' : 'أنشئ الشحن والاسترجاع والشروط بضغطة.'; ?></div>
 					<?php if ( $policy_count < 4 ) : ?>
 						<a href="<?php echo esc_url( $policies_url ); ?>" class="button button-small">إنشاء السياسات بضغطة</a>
 					<?php endif; ?>
@@ -588,7 +805,7 @@ function render_admin_page(): void {
 							<input type="hidden" id="a_hero_id" name="hero_image_id" value="<?php echo (int) $opts['hero_image_id']; ?>">
 							<img id="a_hero_preview" src="<?php echo esc_url( $hero_url ); ?>" alt="" style="width:84px;height:54px;object-fit:cover;border-radius:10px;border:1px solid #e5e0e9;<?php echo $hero_url ? '' : 'display:none'; ?>">
 							<button type="button" class="button atheela-media-btn" data-target="a_hero_id" data-preview="a_hero_preview">اختيار صورة الهيرو</button>
-							<button type="button" class="button atheela-media-clear" data-target="a_hero_id" data-preview="a_hero_preview">استخدام صورة أول منتج</button>
+							<button type="button" class="button atheela-media-clear" data-target="a_hero_id" data-preview="a_hero_preview">العودة للبانر الافتراضي</button>
 						</div>
 					</td>
 				</tr>
@@ -670,9 +887,9 @@ function render_admin_page(): void {
 			<fieldset style="display:grid;gap:10px;margin-bottom:20px">
 				<label><input type="checkbox" name="enable_home" value="1" <?php checked( $opts['enable_home'], 1 ); ?>> تفعيل واجهة المتجر على <strong>الصفحة الرئيسية (`/`)</strong> لجميع الزوار</label>
 				<label><input type="checkbox" name="enable_shop" value="1" <?php checked( $opts['enable_shop'], 1 ); ?>> تفعيل واجهة المتجر على <strong>صفحة المتجر (`/shop/`)</strong></label>
-				<label><input type="checkbox" name="skin_wc_pages" value="1" <?php checked( $opts['skin_wc_pages'], 1 ); ?>> توحيد تصميم وهيدر وفوتر صفحات <strong>إتمام الطلب والسلة وحسابي والمنتج المفرد</strong></label>
-				<label><input type="checkbox" name="sa_checkout_ux" value="1" <?php checked( $opts['sa_checkout_ux'], 1 ); ?>> تبسيط الدفع للسوق السعودي والخليجي (الرمز البريدي والمنطقة اختياريان + مسافة العملة + تحويل الأرقام العربية)</label>
-				<label><input type="checkbox" name="show_trust_badges" value="1" <?php checked( $opts['show_trust_badges'], 1 ); ?>> إظهار شارات وسائل الدفع الموثوقة في الفوتر (مدى، Apple Pay، Visa، Mastercard، الدفع عند الاستلام)</label>
+				<label><input type="checkbox" name="skin_wc_pages" value="1" <?php checked( $opts['skin_wc_pages'], 1 ); ?>> توحيد تصميم وهيدر وفوتر صفحات <strong>إتمام الطلب والسلة وحسابي والمنتج المفرد وصفحات السياسات</strong></label>
+				<label><input type="checkbox" name="sa_checkout_ux" value="1" <?php checked( $opts['sa_checkout_ux'], 1 ); ?>> تبسيط الدفع للسوق السعودي والخليجي (الرمز البريدي والمنطقة اختياريان + مسافة واتجاه العملة + تحويل الأرقام العربية)</label>
+				<label><input type="checkbox" name="show_trust_badges" value="1" <?php checked( $opts['show_trust_badges'], 1 ); ?>> إظهار شارات وسائل الدفع المفعّلة في الفوتر (تتزامن تلقائياً مع بوابات الدفع النشطة)</label>
 			</fieldset>
 
 			<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">

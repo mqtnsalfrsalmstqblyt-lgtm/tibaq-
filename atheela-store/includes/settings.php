@@ -186,6 +186,7 @@ function footer_policy_links(): array {
 		if ( $page instanceof \WP_Post && 'publish' === $page->post_status && ! isset( $seen[ $page->ID ] ) ) {
 			$seen[ $page->ID ] = true;
 			$links[]           = [
+				'id'    => (int) $page->ID,
 				'title' => wp_strip_all_tags( get_the_title( $page ) ) ?: $fallback_label,
 				'url'   => esc_url_raw( get_permalink( $page ) ),
 			];
@@ -193,3 +194,91 @@ function footer_policy_links(): array {
 	}
 	return $links;
 }
+
+/**
+ * Return all published policy page IDs (including WP Privacy & WC Terms pages) for unified store branding.
+ */
+function policy_page_ids(): array {
+	$ids = [];
+	foreach ( footer_policy_links() as $pol ) {
+		if ( ! empty( $pol['id'] ) ) {
+			$ids[] = (int) $pol['id'];
+		}
+	}
+	foreach ( [ 'wp_page_for_privacy_policy', 'woocommerce_terms_page_id' ] as $opt_key ) {
+		$pid = (int) get_option( $opt_key );
+		if ( $pid > 0 ) {
+			$ids[] = $pid;
+		}
+	}
+	return array_values( array_unique( $ids ) );
+}
+
+/**
+ * Build honest footer payment badges automatically synced with active WooCommerce gateways.
+ */
+function active_payment_badges( ?array $settings = null ): array {
+	$opts   = $settings ?? get_settings();
+	$badges = [];
+
+	if ( function_exists( 'WC' ) && WC() && WC()->payment_gateways() ) {
+		$gateways = WC()->payment_gateways()->get_available_payment_gateways();
+		foreach ( $gateways as $gw_id => $gw ) {
+			$id = strtolower( (string) $gw_id );
+			if ( 'atheela_whatsapp' === $id ) {
+				$badges[] = 'الطلب والدفع عبر واتساب';
+			} elseif ( 'cod' === $id ) {
+				$badges[] = 'الدفع عند الاستلام';
+			} elseif ( 'bacs' === $id ) {
+				$badges[] = 'تحويل بنكي';
+			} elseif ( str_contains( $id, 'tamara' ) ) {
+				$badges[] = 'تمارا';
+			} elseif ( str_contains( $id, 'tabby' ) ) {
+				$badges[] = 'تابي';
+			} elseif ( preg_match( '/moyasar|tap|paytabs|hyperpay|myfatoorah|edfapay|urway|telr|payfort|paylink|mada|clickpay|noon/', $id ) ) {
+				$badges[] = 'مدى';
+				$badges[] = 'Apple Pay';
+				$badges[] = 'Visa';
+				$badges[] = 'Mastercard';
+			} elseif ( preg_match( '/stripe|woocommerce_payments|woopayments|apple_pay/', $id ) ) {
+				$badges[] = 'Apple Pay';
+				$badges[] = 'Visa';
+				$badges[] = 'Mastercard';
+			} else {
+				$title = trim( wp_strip_all_tags( (string) $gw->get_title() ) );
+				if ( '' !== $title ) {
+					$badges[] = $title;
+				}
+			}
+		}
+	}
+
+	if ( ! empty( $opts['whatsapp'] )
+		&& ! in_array( 'الطلب والدفع عبر واتساب', $badges, true )
+		&& ! in_array( 'طلب سريع عبر واتساب', $badges, true ) ) {
+		$badges[] = 'طلب سريع عبر واتساب';
+	}
+
+	return array_values( array_unique( $badges ) );
+}
+
+/**
+ * Emit a crisp inline SVG favicon matching the store palette when WordPress has no Site Icon set.
+ */
+function favicon_link_html( ?array $settings = null ): string {
+	if ( function_exists( 'has_site_icon' ) && has_site_icon() ) {
+		return '';
+	}
+	$opts = $settings ?? get_settings();
+	$bg   = $opts['colors']['pink'] ?? '#efbacd';
+	$ink  = $opts['colors']['ink'] ?? '#211b2b';
+	$svg  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+		. '<rect width="64" height="64" rx="18" fill="' . $bg . '"/>'
+		. '<g transform="translate(8 8)" fill="none" stroke="' . $ink . '" stroke-width="2.8" stroke-linejoin="round">'
+		. '<path d="M24 5C18 16 9 22 9 31c0 7 5 12 11 12 10 0 18-10 20-21-5 6-12 7-16 3-4-4-4-11 0-20Z"/>'
+		. '<path d="M20 35c8-2 11-9 11-17" stroke-linecap="round"/>'
+		. '<circle cx="35" cy="8" r="2.8" fill="' . $ink . '" stroke="none"/>'
+		. '</g></svg>';
+	return '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' . rawurlencode( $svg ) . '">';
+}
+

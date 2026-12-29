@@ -31,6 +31,8 @@ function serialize_cart(): array {
 			'items'             => [],
 			'count'             => 0,
 			'subtotal'          => 0,
+			'shipping'          => 0,
+			'hasShipping'       => false,
 			'discount'          => 0,
 			'total'             => 0,
 			'coupons'           => [],
@@ -117,7 +119,19 @@ function serialize_cart(): array {
 			? WC()->cart->get_discount_total() + WC()->cart->get_discount_tax()
 			: WC()->cart->get_discount_total()
 	) ?? 0;
-	$total    = to_minor( WC()->cart->get_total( 'edit' ) ) ?? max( 0, $subtotal - $discount );
+	$needs_ship   = WC()->cart->needs_shipping();
+	$shipping     = $needs_ship
+		? ( to_minor(
+			$incl_tax
+				? (float) WC()->cart->get_shipping_total() + (float) WC()->cart->get_shipping_tax()
+				: (float) WC()->cart->get_shipping_total()
+		) ?? 0 )
+		: 0;
+	$chosen_ship  = ( WC()->session && is_array( WC()->session->get( 'chosen_shipping_methods' ) ) )
+		? array_filter( WC()->session->get( 'chosen_shipping_methods' ) )
+		: [];
+	$has_shipping = $shipping > 0 || ( $needs_ship && ! empty( $chosen_ship ) );
+	$total        = to_minor( WC()->cart->get_total( 'edit' ) ) ?? max( 0, $subtotal - $discount + $shipping );
 
 	$coupons = [];
 	foreach ( WC()->cart->get_applied_coupons() as $code ) {
@@ -135,6 +149,8 @@ function serialize_cart(): array {
 		'items'             => $items,
 		'count'             => (int) WC()->cart->get_cart_contents_count(),
 		'subtotal'          => $subtotal,
+		'shipping'          => $shipping,
+		'hasShipping'       => $has_shipping,
 		'discount'          => $discount,
 		'total'             => $total,
 		'coupons'           => $coupons,

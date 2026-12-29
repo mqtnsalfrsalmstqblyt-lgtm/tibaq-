@@ -816,7 +816,25 @@
       tagsEl.innerHTML = '';
     }
 
+    const subAmt = Number(cart.subtotal) || 0;
+    const shipAmt = Number(cart.shipping) || 0;
+    const hasShip = Boolean(cart.hasShipping);
     const discAmt = Number(cart.discount) || 0;
+    const showBreakdown = shipAmt > 0 || hasShip || discAmt > 0;
+
+    const subRow = $('#cartSubtotalRow');
+    if (subRow) {
+      subRow.hidden = !showBreakdown;
+      $('#cartSubtotal').textContent = money(subAmt);
+    }
+
+    const shipRow = $('#cartShippingRow');
+    if (shipRow) {
+      shipRow.hidden = !(shipAmt > 0 || hasShip);
+      shipRow.classList.toggle('is-free', hasShip && shipAmt === 0);
+      $('#cartShipping').textContent = shipAmt > 0 ? money(shipAmt) : 'مجاني';
+    }
+
     $('#cartDiscountRow').hidden = discAmt <= 0;
     $('#cartDiscount').textContent = '-' + money(discAmt);
     $('#cartTotal').textContent = money(cart.total || 0);
@@ -845,6 +863,7 @@
           '',
         ];
         if (discAmt > 0) lines.push('الخصم: -' + money(discAmt));
+        if (shipAmt > 0) lines.push('الشحن: ' + money(shipAmt));
         lines.push('الإجمالي: ' + money(cart.total || 0));
         waCartBtn.href =
           'https://wa.me/' + encodeURIComponent(store.whatsapp) + '?text=' + encodeURIComponent(lines.join('\n'));
