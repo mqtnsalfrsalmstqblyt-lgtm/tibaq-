@@ -39,7 +39,7 @@
 
   let products = [];
   let productById = new Map();
-  let groups = [['all', 'جميع الأقسام']];
+  let groups = [['all', 'الكل']];
   let featureId = null;
   let taxNote = typeof store.taxNote === 'string' ? store.taxNote : '';
 
@@ -117,13 +117,9 @@
     const feature = products[0] || null;
     featureId = feature?.id ?? null;
     const hasFeature = Boolean(feature);
-    $('#heroFeature').hidden = !hasFeature;
     $('#heroDetail').hidden = !hasFeature;
     if (hasFeature) {
       $('#heroImage').src = feature.image;
-      $('#featureThumb').src = feature.thumb || feature.image;
-      $('#featureName').textContent = feature.name;
-      $('#featurePrice').textContent = money(feature.price);
     }
   }
 
@@ -131,7 +127,7 @@
     products = Array.isArray(nextProducts) ? nextProducts : [];
     productById = new Map(products.map((p) => [p.id, p]));
     groups = [
-      ['all', 'جميع الأقسام'],
+      ['all', 'الكل'],
       ...Array.from(new Set(products.map((p) => p.category))).map((c) => [c, c]),
     ];
     if (!groups.some((x) => x[0] === group)) group = 'all';
@@ -177,24 +173,60 @@
     group = g;
     renderFilters();
     renderGrid();
+    $('#categoryPills .cat-pill[aria-pressed="true"]')?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      inline: 'nearest',
+      block: 'nearest',
+    });
     if (scroll) jump('collection');
   }
 
   function renderFilters() {
-    const select = $('#categoryFilter');
-    select.innerHTML = groups
-      .map(([k, label]) => '<option value="' + safe(k) + '">' + safe(label) + '</option>')
+    const box = $('#categoryPills');
+    box.innerHTML = groups
+      .map(
+        ([k, label]) =>
+          '<button type="button" class="cat-pill" data-cat="' +
+          safe(k) +
+          '" aria-pressed="' +
+          String(group === k) +
+          '">' +
+          (k === 'all' ? icon('grid') : '') +
+          '<span>' +
+          safe(label) +
+          '</span></button>',
+      )
       .join('');
-    select.value = group;
   }
 
-  const markdownPrice = (p) =>
-    money(p.price) + (p.regular > p.price ? ' <del>' + money(p.regular) + '</del>' : '');
+  const cardPrice = (p) => {
+    const onSale = p.regular > p.price;
+    return (
+      (onSale ? '<del>' + money(p.regular) + '</del>' : '') +
+      '<span class="price-now' +
+      (onSale ? ' is-sale' : '') +
+      '">' +
+      money(p.price) +
+      '</span>'
+    );
+  };
+
+  const detailPrice = (p) => {
+    const onSale = p.regular > p.price;
+    return (
+      '<span class="price-now' +
+      (onSale ? ' is-sale' : '') +
+      '">' +
+      money(p.price) +
+      '</span>' +
+      (onSale ? ' <del>' + money(p.regular) + '</del>' : '')
+    );
+  };
 
   const discount = (p) => {
     if (p.regular <= p.price) return '';
     const percent = Math.round((100 * (p.regular - p.price)) / p.regular);
-    return percent > 0 && percent < 100 ? 'خصم ' + percent + '٪' : 'خصم';
+    return percent > 0 && percent < 100 ? 'تخفيض ' + percent + '٪' : 'تخفيض';
   };
 
   const badge = (p) =>
@@ -202,6 +234,7 @@
 
   function card(p) {
     const active = favorites.has(p.id);
+    const inCart = cart[p.id] || 0;
     const disc = discount(p);
     const thumb = p.thumb || p.image;
     return (
@@ -230,17 +263,21 @@
       safe(p.category) +
       '</span><button class="card-title" data-detail="' +
       p.id +
-      '" type="button">' +
+      '" type="button"><span class="card-title-text">' +
       safe(p.name) +
-      '</button></div><div class="card-foot"><div class="card-price">' +
-      markdownPrice(p) +
-      '</div><button type="button" class="add-round" data-add="' +
+      '</span></button></div><div class="card-foot"><div class="card-price">' +
+      cardPrice(p) +
+      '</div><button type="button" class="add-round' +
+      (inCart ? ' is-in-cart' : '') +
+      '" data-add="' +
       p.id +
       '" aria-label="أضيفي ' +
       safe(p.name) +
       ' للسلة">' +
-      icon('bag') +
-      '<span>أضيفي</span></button></div></div></article>'
+      icon(inCart ? 'check' : 'bag') +
+      '<span>' +
+      (inCart ? 'تم · ' + inCart : 'أضيفي') +
+      '</span></button></div></div></article>'
     );
   }
 
@@ -331,7 +368,7 @@
     $('#detailName').textContent = p.name;
     $('#detailCategory').textContent = p.category;
     $('#detailDesc').textContent = p.description;
-    $('#detailPrice').innerHTML = markdownPrice(p);
+    $('#detailPrice').innerHTML = detailPrice(p);
     const disc = discount(p);
     $('#detailTag').textContent = disc;
     $('#detailTag').hidden = !disc;
@@ -404,6 +441,7 @@
     write();
     updateCounts();
     renderCart();
+    renderGrid();
   }
 
   function add(id, qty = 1) {
@@ -521,9 +559,9 @@
               safe(p.thumb || p.image) +
               '" alt=""><div><button type="button" data-detail="' +
               id +
-              '" class="card-title">' +
+              '" class="card-title"><span class="card-title-text">' +
               safe(p.name) +
-              '</button><span class="line-price">' +
+              '</span></button><span class="line-price">' +
               money(p.price) +
               '</span><button class="text-button" type="button" data-fav="' +
               id +
@@ -625,7 +663,7 @@
   async function postJson(endpointUrl, params, signal) {
     const url = new URL(endpointUrl);
     if (url.origin !== location.origin) throw Error('origin');
-    const response = await fetch(url, {
+    return fetch(url, {
       signal,
       cache: 'no-store',
       credentials: 'same-origin',
@@ -633,7 +671,6 @@
       body: new URLSearchParams(params),
       redirect: 'error',
     });
-    return response;
   }
 
   async function review() {
@@ -760,6 +797,10 @@
       jump(d.jump);
       return;
     }
+    if (d.cat) {
+      filter(d.cat);
+      return;
+    }
     if (d.detail) {
       detail(Number(d.detail));
       return;
@@ -803,9 +844,6 @@
   $('#heroDetail').addEventListener('click', () => {
     if (featureId) detail(featureId);
   });
-  $('#heroAdd').addEventListener('click', () => {
-    if (featureId) add(featureId);
-  });
   $('#qtyMinus').addEventListener('click', () => {
     quantity = Math.max(1, quantity - 1);
     updateDetail();
@@ -837,10 +875,6 @@
     openDialog('searchDialog');
   });
   $('#searchInput').addEventListener('input', renderSearch);
-  $('#categoryFilter').addEventListener('change', (e) => {
-    group = e.target.value;
-    renderGrid();
-  });
   $('#sort').addEventListener('change', renderGrid);
   $('#reviewOrder').addEventListener('click', review);
   $('#copyReview').addEventListener('click', copyReview);

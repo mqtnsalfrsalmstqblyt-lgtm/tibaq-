@@ -2,7 +2,7 @@
 /**
  * Plugin Name: أثيلة — معاينة للمدير على موقع اختبار
  * Description: من أدوات ← معاينة أثيلة. يعرض منتجات WooCommerce التجريبية على موقع اختبار مستقل. لا يغيّر واجهة الزوار ولا يسجّل طلبات.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -16,7 +16,7 @@ use WP_REST_Response;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const LIMIT   = 24;
 const PREVIEW = 'atheela_sandbox_preview';
 const QUOTE   = 'atheela_sandbox_quote';
@@ -438,7 +438,7 @@ function render(): void {
 		'{{name}}'     => esc_html( $shop['name'] ),
 		'{{label}}'    => esc_html( $shop['label'] ),
 		'{{category}}' => esc_html( $shop['category'] ),
-		'{{night}}'    => esc_attr( $shop['colors']['night'] ),
+		'{{paper}}'    => esc_attr( $shop['colors']['paper'] ),
 		'{{colors}}'   => $tokens,
 		'{{base}}'     => esc_url( plugin_dir_url( __FILE__ ) ),
 		'{{store}}'    => $data,
