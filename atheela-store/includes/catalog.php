@@ -56,18 +56,22 @@ function is_generated_demo_image( int $attachment_id ): bool {
 }
 
 /**
- * Check whether an attachment is an older v1.1.0 dark-style demo image that can be upgraded to v1.1.1 light studio art.
+ * Check whether an attachment is an older demo image (v1/v2) that can be upgraded to v3 silk-and-gold studio art.
  */
 function is_legacy_demo_image( int $attachment_id ): bool {
 	if ( $attachment_id <= 0 ) {
 		return false;
 	}
-	if ( 'v2' === (string) get_post_meta( $attachment_id, '_atheela_demo_art', true ) ) {
+	$ver = (string) get_post_meta( $attachment_id, '_atheela_demo_art', true );
+	if ( 'v3' === $ver ) {
 		return false;
+	}
+	if ( '' !== $ver ) {
+		return true;
 	}
 	$file = (string) get_post_meta( $attachment_id, '_wp_attached_file', true );
 	$base = basename( $file );
-	return (bool) preg_match( '/^atheela-(?:art|demo|ring)-/i', $base );
+	return (bool) preg_match( '/^atheela-(?:art|demo|ring|studio)-/i', $base );
 }
 
 /**
@@ -186,12 +190,14 @@ function serialize_product( \WC_Product $p, string $placeholder ): ?array {
 		}
 		$max       = max_units( $p );
 		$stock_qty = $p->managing_stock() ? max( 0, (int) $p->get_stock_quantity() ) : null;
+		$stock_id  = $p->managing_stock() ? (int) $p->get_stock_managed_by_id() : 0;
 		return $base + [
 			'price'      => $price,
 			'regular'    => $regular,
 			'maxPrice'   => $price,
 			'max'        => $max,
 			'stockQty'   => $stock_qty,
+			'stockId'    => $stock_id,
 			'attributes' => [],
 			'variations' => [],
 		];
@@ -245,6 +251,7 @@ function serialize_product( \WC_Product $p, string $placeholder ): ?array {
 			'max'        => $vmax,
 			'inStock'    => $vmax > 0,
 			'stockQty'   => $var->managing_stock() ? max( 0, (int) $var->get_stock_quantity() ) : null,
+			'stockId'    => $var->managing_stock() ? (int) $var->get_stock_managed_by_id() : 0,
 			'image'      => $v_image,
 			'attributes' => $attrs,
 		];
@@ -283,9 +290,27 @@ function serialize_product( \WC_Product $p, string $placeholder ): ?array {
 		'maxPrice'   => $max_price ?? $min_price,
 		'max'        => $any_stock ? 99 : 0,
 		'stockQty'   => null,
+		'stockId'    => $p->managing_stock() ? (int) $p->get_stock_managed_by_id() : 0,
 		'attributes' => $attr_groups,
 		'variations' => $variations,
 	];
+}
+
+/**
+ * Fetch and serialize a single public product by ID (supports #piece-ID deep links on paginated catalogs).
+ */
+function fetch_single_product( int $id ): ?array {
+	if ( $id <= 0 || ! function_exists( 'wc_get_product' ) ) {
+		return null;
+	}
+	$p = wc_get_product( $id );
+	if ( $p instanceof \WC_Product_Variation ) {
+		$p = wc_get_product( $p->get_parent_id() );
+	}
+	if ( ! $p instanceof \WC_Product ) {
+		return null;
+	}
+	return serialize_product( $p, placeholder_url() );
 }
 
 /**

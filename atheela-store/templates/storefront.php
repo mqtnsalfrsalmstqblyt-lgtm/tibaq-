@@ -1,6 +1,6 @@
 <?php
 /**
- * Complete public storefront template for Atheela Store v1.1.1.
+ * Complete public storefront template for Atheela Store v1.1.2.
  *
  * @package Tibaq\Atheela\Store
  */
@@ -112,6 +112,14 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
 <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.1A8.5 8.5 0 1 1 21 11.5Z"/></symbol>
+<symbol id="i-angle" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="7"/><path d="m9 7.5-2-3 2-2h6l2 2-2 3"/></symbol>
+<symbol id="i-gem" viewBox="0 0 24 24"><path d="m3 9 4.5-5.5h9L21 9l-9 11.5L3 9Zm0 0h18M9 3.5 7.5 9 12 20.5 16.5 9 15 3.5"/></symbol>
+<symbol id="i-pendant" viewBox="0 0 24 24"><path d="M3 4c1 6.5 4.8 10 9 10s8-3.5 9-10"/><path d="M12 14c-4.2 4.2-2.6 7.5 0 7.5s4.2-3.3 0-7.5Z"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-5.5 0-6.5-4.5-2.8-4.5 1.8 0 2.8 2.5 2.8 4.5Zm0 0c5.5 0 6.5-4.5 2.8-4.5-1.8 0-2.8 2.5-2.8 4.5Z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M5 12c3.5-2 5.5-4.5 7-8.5 1.5 4 3.5 6.5 7 8.5-3.5 2-5.5 4.5-7 8.5-1.5-4-3.5-6.5-7-8.5Z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.5 2"/></symbol>
+<symbol id="i-keys" viewBox="0 0 24 24"><circle cx="15.5" cy="8.5" r="5"/><path d="m11.8 12.2-8.3 8.3m3-3-2-2m4.5-1-2-2"/></symbol>
 </svg>
 
 <a class="skip" href="#collection">تخطّي إلى المنتجات</a>
@@ -198,7 +206,11 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
       </label>
     </div>
 
-    <div id="categoryPills" class="category-pills" role="group" aria-label="تصفية حسب القسم"></div>
+    <div class="category-rail">
+      <button id="catPrior" type="button" class="rail-arrow" aria-label="الأقسام السابقة" hidden><svg><use href="#i-angle"/></svg></button>
+      <div id="categoryPills" class="category-pills" role="group" aria-label="تصفية حسب القسم"></div>
+      <button id="catMore" type="button" class="rail-arrow" aria-label="المزيد من الأقسام" hidden><svg><use href="#i-angle"/></svg></button>
+    </div>
     <div id="productGrid" class="product-grid" aria-live="polite"></div>
 
     <div id="loadMoreWrap" class="load-more-wrap" hidden>

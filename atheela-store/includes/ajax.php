@@ -93,18 +93,21 @@ function serialize_cart(): array {
 			}
 		}
 
+		$stock_id = $product->managing_stock() ? (int) $product->get_stock_managed_by_id() : 0;
+
 		$items[] = [
-			'key'        => (string) $cart_key,
-			'productId'  => $product_id,
-			'variationId'=> $var_id,
-			'name'       => wp_strip_all_tags( $product->get_name() ),
-			'meta'       => implode( ' · ', $meta_parts ),
-			'url'        => esc_url_raw( $product->get_permalink( $entry ) ),
-			'thumb'      => $thumb,
-			'qty'        => $qty,
-			'max'        => max_units( $product ),
-			'unitPrice'  => $unit_minor,
-			'lineTotal'  => $line_minor,
+			'key'         => (string) $cart_key,
+			'productId'   => $product_id,
+			'variationId' => $var_id,
+			'stockId'     => $stock_id,
+			'name'        => wp_strip_all_tags( $product->get_name() ),
+			'meta'        => implode( ' · ', $meta_parts ),
+			'url'         => esc_url_raw( $product->get_permalink( $entry ) ),
+			'thumb'       => $thumb,
+			'qty'         => $qty,
+			'max'         => max_units( $product ),
+			'unitPrice'   => $unit_minor,
+			'lineTotal'   => $line_minor,
 		];
 	}
 
@@ -280,7 +283,21 @@ function ajax_update(): void {
 		$item    = WC()->cart->get_cart_item( $key );
 		$product = $item['data'] ?? null;
 		if ( $product instanceof \WC_Product ) {
-			$max = max_units( $product );
+			$max      = max_units( $product );
+			$stock_id = $product->managing_stock() ? (int) $product->get_stock_managed_by_id() : 0;
+			if ( $stock_id > 0 && $max > 0 ) {
+				$other_reserved = 0;
+				foreach ( WC()->cart->get_cart() as $other_key => $other_entry ) {
+					if ( $other_key === $key ) {
+						continue;
+					}
+					$op = $other_entry['data'] ?? null;
+					if ( $op instanceof \WC_Product && $op->managing_stock() && (int) $op->get_stock_managed_by_id() === $stock_id ) {
+						$other_reserved += (int) ( $other_entry['quantity'] ?? 0 );
+					}
+				}
+				$max = max( 0, $max - $other_reserved );
+			}
 			if ( $max > 0 && $qty > $max ) {
 				wp_send_json( [
 					'ok'      => false,
@@ -335,10 +352,18 @@ function ajax_coupon(): void {
 }
 
 /**
- * GET /?wc-ajax=atheela_catalog — live paginated/filtered/sorted product feed.
+ * GET /?wc-ajax=atheela_catalog — live paginated/filtered/sorted product feed or single product lookup.
  */
 function ajax_catalog(): void {
 	ajax_headers();
+	$single_id = absint( $_GET['product_id'] ?? 0 );
+	if ( $single_id > 0 ) {
+		$product = fetch_single_product( $single_id );
+		if ( ! $product ) {
+			wp_send_json( [ 'ok' => false, 'message' => 'المنتج غير متوفر.' ], 404 );
+		}
+		wp_send_json( [ 'ok' => true, 'product' => $product ], 200 );
+	}
 	$data = query_catalog( [
 		'page'     => absint( $_GET['page'] ?? 1 ),
 		'category' => sanitize_title( wp_unslash( (string) ( $_GET['category'] ?? 'all' ) ) ),

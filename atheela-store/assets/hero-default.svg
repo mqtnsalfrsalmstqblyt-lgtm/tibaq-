@@ -1,96 +1,127 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="تشكيلة أثيلة للإكسسوارات والهدايا">
   <defs>
-    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fbf4f7"/>
-      <stop offset="55%" stop-color="#f4e6ee"/>
-      <stop offset="100%" stop-color="#ebd7e2"/>
+    <linearGradient id="silkBg" x1="0" y1="0" x2="1" y2="0.85">
+      <stop offset="0%" stop-color="#fdf6f8"/>
+      <stop offset="35%" stop-color="#f8e8ef"/>
+      <stop offset="72%" stop-color="#f3dde7"/>
+      <stop offset="100%" stop-color="#e8cdd9"/>
     </linearGradient>
-    <radialGradient id="spot" cx="50%" cy="42%" r="54%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity=".85"/>
-      <stop offset="70%" stop-color="#f6dce7" stop-opacity=".28"/>
-      <stop offset="100%" stop-color="#e5c5d4" stop-opacity="0"/>
+    <radialGradient id="spot" cx="50%" cy="40%" r="54%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset="62%" stop-color="#f9e4ec" stop-opacity=".34"/>
+      <stop offset="100%" stop-color="#e3c0d1" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="arch" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fffcfe"/>
-      <stop offset="100%" stop-color="#f3e3ec"/>
+      <stop offset="0%" stop-color="#fffdfe"/>
+      <stop offset="60%" stop-color="#faf0f5"/>
+      <stop offset="100%" stop-color="#f1dee8"/>
     </linearGradient>
     <linearGradient id="pedestal" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#efe0e9"/>
+      <stop offset="100%" stop-color="#ecdbe5"/>
     </linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f2d6a2"/>
-      <stop offset="50%" stop-color="#cfa05a"/>
-      <stop offset="100%" stop-color="#a87938"/>
+    <linearGradient id="goldRich" x1="0" y1="0" x2="1" y2=".45">
+      <stop offset="0%" stop-color="#9e662b"/>
+      <stop offset="18%" stop-color="#daa458"/>
+      <stop offset="36%" stop-color="#fff0bc"/>
+      <stop offset="52%" stop-color="#c99145"/>
+      <stop offset="74%" stop-color="#f6df9e"/>
+      <stop offset="90%" stop-color="#fff6d6"/>
+      <stop offset="100%" stop-color="#a87032"/>
     </linearGradient>
-    <radialGradient id="pearl" cx="34%" cy="30%" r="68%">
+    <linearGradient id="goldEdge" x1="0" y1="0" x2=".3" y2="1">
+      <stop offset="0%" stop-color="#f8e1a6"/>
+      <stop offset="48%" stop-color="#b57b37"/>
+      <stop offset="100%" stop-color="#7c4a1d"/>
+    </linearGradient>
+    <radialGradient id="pearlLustre" cx=".46" cy=".46" fx=".26" fy=".22" r=".55">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#faf3f6"/>
-      <stop offset="82%" stop-color="#e4d5dc"/>
-      <stop offset="100%" stop-color="#cbb4c0"/>
+      <stop offset="22%" stop-color="#fcf8f6"/>
+      <stop offset="54%" stop-color="#efe3e7"/>
+      <stop offset="82%" stop-color="#cfb9c2"/>
+      <stop offset="100%" stop-color="#f5e9e4"/>
     </radialGradient>
-    <linearGradient id="boxFill" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#412b49"/>
-      <stop offset="100%" stop-color="#25182d"/>
+    <linearGradient id="velvetBox" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4e3459"/>
+      <stop offset="50%" stop-color="#352240"/>
+      <stop offset="100%" stop-color="#22152b"/>
     </linearGradient>
-    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#5d3850" flood-opacity=".14"/>
+    <linearGradient id="ribbonSilk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e5a6be"/>
+      <stop offset="40%" stop-color="#f7d3e1"/>
+      <stop offset="75%" stop-color="#efbacd"/>
+      <stop offset="100%" stop-color="#d793ae"/>
+    </linearGradient>
+    <filter id="silkBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="14" stdDeviation="15" flood-color="#5d364d" flood-opacity=".16"/>
     </filter>
   </defs>
 
-  <rect width="960" height="600" fill="url(#wall)"/>
+  <rect width="960" height="600" fill="url(#silkBg)"/>
+
+  <!-- Warm Draped Silk Light Ribbons -->
+  <g filter="url(#silkBlur)" opacity=".36">
+    <path fill="#ffffff" d="M-40 180 Q240 40 580 -30 L640 30 Q260 120 -40 270 Z"/>
+    <path fill="#ffffff" d="M120 620 Q460 460 990 380 V455 Q520 515 180 620 Z"/>
+    <path fill="#b97a96" opacity=".28" d="M-20 420 Q280 280 990 210 V275 Q320 355 -20 490 Z"/>
+  </g>
   <rect width="960" height="600" fill="url(#spot)"/>
 
-  <!-- Editorial Architectural Arch -->
-  <path d="M235 520 V245 A245 215 0 0 1 725 245 V520 Z" fill="url(#arch)" stroke="#e7d0dc" stroke-width="2"/>
-  <path d="M262 520 V252 A218 190 0 0 1 698 252 V520" fill="none" stroke="#efe0e8" stroke-width="1.5"/>
+  <!-- Architectural Boutique Arch Niche -->
+  <path d="M232 522 V242 A248 214 0 0 1 728 242 V522 Z" fill="url(#arch)" stroke="#e4ccd8" stroke-width="2"/>
+  <path d="M258 522 V248 A222 190 0 0 1 702 248 V522" fill="none" stroke="#f0dfe8" stroke-width="1.5"/>
 
-  <!-- Soft Floor Horizon -->
-  <rect x="0" y="486" width="960" height="114" fill="#f1e1ea" opacity=".68"/>
-  <ellipse cx="480" cy="494" rx="285" ry="22" fill="#9a6b84" opacity=".14"/>
+  <!-- Soft Horizon & Marble Pedestal -->
+  <rect x="0" y="486" width="960" height="114" fill="#efdce6" opacity=".66"/>
+  <ellipse cx="480" cy="494" rx="292" ry="23" fill="#8b5b75" opacity=".15"/>
 
-  <!-- Sculpted Marble Pedestal -->
   <g filter="url(#softShadow)">
-    <rect x="330" y="422" width="300" height="72" rx="18" fill="url(#pedestal)" stroke="#e6d3de" stroke-width="1.5"/>
-    <ellipse cx="480" cy="422" rx="148" ry="13" fill="#ffffff" stroke="#ede0e8" stroke-width="1"/>
+    <rect x="326" y="420" width="308" height="74" rx="20" fill="url(#pedestal)" stroke="#e4cfd9" stroke-width="1.5"/>
+    <ellipse cx="480" cy="420" rx="152" ry="13" fill="#ffffff" stroke="#ece0e7" stroke-width="1"/>
   </g>
 
-  <!-- Draped Delicate Gold Crescent Necklace (Hero Focal Point) -->
+  <!-- Draped 18K Gold Crescent & Pearl Necklace -->
   <g filter="url(#softShadow)">
-    <path d="M342 96 Q480 288 618 96" fill="none" stroke="url(#gold)" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M368 96 Q480 250 592 96" fill="none" stroke="url(#gold)" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
-    <!-- Pendant Bail & Crescent -->
-    <circle cx="480" cy="204" r="6" fill="none" stroke="url(#gold)" stroke-width="3"/>
-    <path d="M480 214 A34 34 0 1 0 510 264 A25 25 0 1 1 480 214 Z" fill="url(#gold)"/>
-    <!-- Suspended Luminous Pearl -->
-    <circle cx="486" cy="252" r="14" fill="url(#pearl)" stroke="#dfc9d3" stroke-width="1"/>
-    <circle cx="481" cy="247" r="4" fill="#ffffff" opacity=".9"/>
+    <path d="M336 92 Q480 294 624 92" fill="none" stroke="url(#goldEdge)" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M336 92 Q480 294 624 92" fill="none" stroke="url(#goldRich)" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M366 92 Q480 250 594 92" fill="none" stroke="url(#goldRich)" stroke-width="2.2" stroke-linecap="round" opacity=".78"/>
+    <circle cx="480" cy="202" r="7" fill="none" stroke="url(#goldRich)" stroke-width="3.2"/>
+    <path d="M480 212 A36 36 0 1 0 512 266 A26 26 0 1 1 480 212 Z" fill="url(#goldRich)" stroke="url(#goldEdge)" stroke-width="1.2"/>
+    <!-- Suspended Natural Pearl with Rim Light -->
+    <circle cx="486" cy="252" r="15.5" fill="url(#pearlLustre)" stroke="#d9bc8c" stroke-width="1.2"/>
+    <ellipse cx="480" cy="246" rx="5.2" ry="3.2" transform="rotate(-28 480 246)" fill="#ffffff" opacity=".92"/>
   </g>
 
-  <!-- Pearl Gold Ring Resting on Pedestal (Right) -->
-  <g transform="translate(515 352)" filter="url(#softShadow)">
-    <ellipse cx="32" cy="56" rx="34" ry="8" fill="#8d5f77" opacity=".16"/>
-    <ellipse cx="32" cy="36" rx="28" ry="22" fill="none" stroke="url(#gold)" stroke-width="6.5"/>
-    <ellipse cx="32" cy="36" rx="28" ry="22" fill="none" stroke="#fff6e6" stroke-width="1.4" opacity=".6"/>
-    <circle cx="32" cy="14" r="13" fill="url(#pearl)" stroke="#d9b98c" stroke-width="2"/>
-    <circle cx="28" cy="10" r="3.8" fill="#ffffff" opacity=".92"/>
+  <!-- Sculpted Solitaire Pearl Gold Ring (Right on Pedestal) -->
+  <g transform="translate(514 350)" filter="url(#softShadow)">
+    <ellipse cx="34" cy="58" rx="36" ry="8" fill="#7c4e66" opacity=".17"/>
+    <ellipse cx="34" cy="37" rx="29" ry="23" fill="none" stroke="url(#goldEdge)" stroke-width="7.5"/>
+    <ellipse cx="34" cy="36" rx="29" ry="23" fill="none" stroke="url(#goldRich)" stroke-width="4.2"/>
+    <circle cx="20" cy="18" r="3.6" fill="#ffffff" stroke="url(#goldEdge)" stroke-width="1"/>
+    <circle cx="48" cy="18" r="3.6" fill="#ffffff" stroke="url(#goldEdge)" stroke-width="1"/>
+    <circle cx="34" cy="13" r="14" fill="url(#pearlLustre)" stroke="url(#goldRich)" stroke-width="1.8"/>
+    <ellipse cx="29" cy="8" rx="4.5" ry="2.8" transform="rotate(-25 29 8)" fill="#ffffff" opacity=".94"/>
   </g>
 
-  <!-- Velvet Luxury Gift Box (Left on Pedestal) -->
-  <g transform="translate(370 338)" filter="url(#softShadow)">
-    <rect x="0" y="24" width="96" height="58" rx="12" fill="url(#boxFill)"/>
-    <rect x="-4" y="14" width="104" height="20" rx="8" fill="#4c3356"/>
-    <rect x="42" y="14" width="12" height="68" fill="#efbacd"/>
-    <path d="M48 15 C34 -2, 16 4, 24 15 C31 20, 42 17, 48 15 Z" fill="#f4cad9"/>
-    <path d="M48 15 C62 -2, 80 4, 72 15 C65 20, 54 17, 48 15 Z" fill="#e9adc3"/>
-    <circle cx="48" cy="15" r="5" fill="#fff3f7"/>
+  <!-- Velvet Luxury Gift Box with Satin Blush Ribbon (Left on Pedestal) -->
+  <g transform="translate(366 336)" filter="url(#softShadow)">
+    <rect x="0" y="25" width="98" height="59" rx="13" fill="url(#velvetBox)"/>
+    <rect x="-4" y="14" width="106" height="21" rx="8" fill="#4f355c"/>
+    <line x1="-4" y1="35" x2="102" y2="35" stroke="url(#goldRich)" stroke-width="1.5" opacity=".7"/>
+    <rect x="42" y="14" width="14" height="70" fill="url(#ribbonSilk)"/>
+    <path d="M49 15 C34 -4, 15 3, 24 15 C31 20, 42 17, 49 15 Z" fill="url(#ribbonSilk)"/>
+    <path d="M49 15 C64 -4, 83 3, 74 15 C67 20, 56 17, 49 15 Z" fill="url(#ribbonSilk)"/>
+    <circle cx="49" cy="15" r="5.5" fill="url(#pearlLustre)" stroke="#d9b27a" stroke-width="1"/>
   </g>
 
-  <!-- Subtle Sparkle Accents -->
-  <g fill="#cfa05a" opacity=".82">
-    <path d="M645 190 L648 201 L659 204 L648 207 L645 218 L642 207 L631 204 L642 201 Z"/>
-    <path d="M312 246 L314 253 L321 255 L314 257 L312 264 L310 257 L303 255 L310 253 Z" opacity=".7"/>
-    <circle cx="672" cy="242" r="3.5" fill="#efbacd"/>
-    <circle cx="290" cy="204" r="4" fill="#d9b070" opacity=".55"/>
+  <!-- Faceted Champagne Gold Sparkles -->
+  <g fill="url(#goldRich)">
+    <path d="M648 186 L651.5 198.5 L664 202 L651.5 205.5 L648 218 L644.5 205.5 L632 202 L644.5 198.5 Z"/>
+    <path d="M312 242 L314.5 250.5 L323 253 L314.5 255.5 L312 264 L309.5 255.5 L301 253 L309.5 250.5 Z" opacity=".78"/>
+    <circle cx="674" cy="242" r="3.6" fill="#efbacd"/>
+    <circle cx="290" cy="202" r="4" fill="#d9aa64" opacity=".62"/>
   </g>
 </svg>

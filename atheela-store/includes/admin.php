@@ -49,37 +49,52 @@ add_action( 'admin_notices', static function () {
 } );
 
 /**
- * Infer the most fitting jewelry studio motif from a product's name and categories.
+ * Infer the most fitting jewelry studio motif from a product's name first, then categories.
+ * Word-boundary safe so Arabic "إكسسوارات" never falsely matches "سوار".
  */
 function detect_jewelry_motif( \WC_Product $p ): string {
-	$haystack = $p->get_name();
+	$match = static function ( string $text ): ?string {
+		$s = mb_strtolower( trim( $text ), 'UTF-8' );
+		if ( '' === $s ) {
+			return null;
+		}
+		if ( preg_match( '/خاتم|خواتم|دبلة|دبل|ring/u', $s ) ) {
+			return 'ring';
+		}
+		if ( preg_match( '/أقراط|اقراط|حلق|قرط|earring/u', $s ) ) {
+			return 'earrings';
+		}
+		if ( preg_match( '/بروش|دبوس|نجمة|brooch|pin/u', $s ) ) {
+			return 'brooch';
+		}
+		if ( preg_match( '/هدية|هدايا|طقم|بوكس|علبة|gift|set/u', $s ) ) {
+			return 'gift';
+		}
+		if ( preg_match( '/(?:^|[\s\-،\/])(?:ال)?(?:سوار|أساور|اساور|بنجرة)|bracelet|bangle/u', $s ) ) {
+			return 'bracelet';
+		}
+		if ( preg_match( '/سلسال|سلاسل|عقد|عقود|قلادة|قلادات|تعليقة|necklace|pendant/u', $s ) ) {
+			return 'necklace';
+		}
+		return null;
+	};
+
+	$from_name = $match( $p->get_name() );
+	if ( null !== $from_name ) {
+		return $from_name;
+	}
+	$cats = [];
 	foreach ( (array) $p->get_category_ids() as $cid ) {
 		$term = get_term( (int) $cid, 'product_cat' );
-		if ( $term instanceof \WP_Term ) {
-			$haystack .= ' ' . $term->name . ' ' . $term->slug;
+		if ( $term instanceof \WP_Term && 'uncategorized' !== $term->slug ) {
+			$cats[] = $term->name . ' ' . $term->slug;
 		}
 	}
-	$haystack = mb_strtolower( $haystack, 'UTF-8' );
-	if ( preg_match( '/خاتم|خواتم|دبل|ring/u', $haystack ) ) {
-		return 'ring';
-	}
-	if ( preg_match( '/أقراط|اقراط|حلق|قرط|earring/u', $haystack ) ) {
-		return 'earrings';
-	}
-	if ( preg_match( '/سوار|أساور|اساور|بنجرة|bracelet|bangle/u', $haystack ) ) {
-		return 'bracelet';
-	}
-	if ( preg_match( '/هدية|هدايا|طقم|بوكس|علبة|gift|set/u', $haystack ) ) {
-		return 'gift';
-	}
-	if ( preg_match( '/بروش|دبوس|نجمة|brooch|pin/u', $haystack ) ) {
-		return 'brooch';
-	}
-	return 'necklace';
+	return $match( implode( ' ', $cats ) ) ?? 'necklace';
 }
 
 /**
- * Helper: render a 2x supersampled light-editorial jewelry studio PNG in the Media Library via GD.
+ * Helper: render a 2x supersampled silk-and-gold editorial jewelry studio PNG in the Media Library via GD (v3).
  */
 function create_studio_demo_image( string $slug, string $motif = 'necklace' ): int {
 	if ( ! function_exists( 'imagecreatetruecolor' ) ) {
@@ -91,7 +106,7 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 	}
 	$file = trailingslashit( $upload['path'] ) . sanitize_file_name( 'atheela-studio-' . $slug . '-' . wp_generate_password( 4, false, false ) . '.png' );
 
-	// Render at 2x (1600x1200) and downsample to 800x600 for crisp anti-aliased jewelry curves.
+	// Render at 2x (1600x1200) and downsample to 800x600 for silky anti-aliased jewelry curves.
 	$w  = 1600;
 	$h  = 1200;
 	$im = imagecreatetruecolor( $w, $h );
@@ -101,12 +116,12 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 	imagealphablending( $im, true );
 
 	$palettes = [
-		'necklace' => [ [ 250, 242, 246 ], [ 240, 227, 234 ] ],
-		'earrings' => [ [ 250, 244, 239 ], [ 241, 231, 223 ] ],
-		'bracelet' => [ [ 244, 241, 249 ], [ 233, 227, 241 ] ],
-		'gift'     => [ [ 249, 240, 244 ], [ 239, 224, 232 ] ],
-		'brooch'   => [ [ 248, 244, 238 ], [ 238, 231, 222 ] ],
-		'ring'     => [ [ 249, 243, 246 ], [ 240, 229, 235 ] ],
+		'necklace' => [ [ 251, 243, 246 ], [ 239, 224, 232 ] ],
+		'earrings' => [ [ 251, 245, 239 ], [ 240, 228, 219 ] ],
+		'bracelet' => [ [ 246, 242, 250 ], [ 233, 225, 241 ] ],
+		'gift'     => [ [ 250, 240, 244 ], [ 238, 222, 230 ] ],
+		'brooch'   => [ [ 249, 244, 237 ], [ 237, 228, 218 ] ],
+		'ring'     => [ [ 250, 243, 246 ], [ 239, 226, 234 ] ],
 	];
 	$pal = $palettes[ $motif ] ?? $palettes['necklace'];
 
@@ -122,43 +137,56 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 		imageline( $im, 0, $y, $w - 1, $y, $col );
 	}
 
+	// Warm draped silk light folds across the studio backdrop
+	$silk_hi = imagecolorallocatealpha( $im, 255, 253, 251, 108 );
+	$silk_sh = imagecolorallocatealpha( $im, 186, 146, 166, 118 );
+	imagefilledpolygon( $im, [ 0, 220, 1280, 0, 1600, 0, 1600, 120, 0, 420 ], $silk_hi );
+	imagefilledpolygon( $im, [ 0, 860, 1600, 560, 1600, 740, 0, 1040 ], $silk_sh );
+	imagefilledpolygon( $im, [ 240, 1200, 1600, 920, 1600, 1120, 680, 1200 ], $silk_hi );
+
 	// Soft radial studio spotlight
-	for ( $r = 760; $r >= 160; $r -= 60 ) {
-		$alpha = (int) round( 116 + ( $r / 760 ) * 10 );
+	for ( $r = 780; $r >= 160; $r -= 55 ) {
+		$alpha = (int) round( 114 + ( $r / 780 ) * 12 );
 		$glow  = imagecolorallocatealpha( $im, 255, 255, 255, min( 126, $alpha ) );
 		imagefilledellipse( $im, 800, 520, $r * 2, (int) round( $r * 1.55 ), $glow );
 	}
 
-	// Subtle editorial arch backdrop
-	$arch_line = imagecolorallocatealpha( $im, 196, 168, 182, 92 );
+	// Subtle editorial arch backdrop with double hairline
+	$arch_line  = imagecolorallocatealpha( $im, 192, 162, 178, 86 );
+	$arch_inner = imagecolorallocatealpha( $im, 255, 252, 254, 72 );
 	imagesetthickness( $im, 4 );
 	imagearc( $im, 800, 440, 920, 620, 180, 360, $arch_line );
 	imageline( $im, 340, 440, 340, 1020, $arch_line );
 	imageline( $im, 1260, 440, 1260, 1020, $arch_line );
+	imagesetthickness( $im, 3 );
+	imagearc( $im, 800, 446, 876, 590, 180, 360, $arch_inner );
 
-	// Shared luxury jewelry colors
-	$shadow   = imagecolorallocatealpha( $im, 118, 86, 104, 104 );
-	$shadow2  = imagecolorallocatealpha( $im, 118, 86, 104, 115 );
-	$gold_dk  = imagecolorallocate( $im, 168, 121, 56 );
-	$gold_mid = imagecolorallocate( $im, 206, 160, 92 );
-	$gold_lt  = imagecolorallocate( $im, 240, 212, 162 );
-	$pearl_sh = imagecolorallocate( $im, 214, 198, 206 );
-	$pearl_md = imagecolorallocate( $im, 246, 240, 243 );
+	// Shared 18K champagne-gold & pearl lustre palette
+	$shadow   = imagecolorallocatealpha( $im, 112, 78, 98, 102 );
+	$shadow2  = imagecolorallocatealpha( $im, 112, 78, 98, 116 );
+	$gold_brz = imagecolorallocate( $im, 138, 92, 38 );
+	$gold_dk  = imagecolorallocate( $im, 174, 124, 54 );
+	$gold_mid = imagecolorallocate( $im, 214, 168, 96 );
+	$gold_lt  = imagecolorallocate( $im, 249, 229, 176 );
+	$gold_hi  = imagecolorallocate( $im, 255, 248, 224 );
+	$pearl_sh = imagecolorallocate( $im, 206, 188, 198 );
+	$pearl_md = imagecolorallocate( $im, 247, 241, 244 );
 	$pearl_hi = imagecolorallocate( $im, 255, 255, 255 );
 	$blush    = imagecolorallocate( $im, 239, 186, 205 );
-	$blush_lt = imagecolorallocate( $im, 247, 212, 224 );
-	$velvet   = imagecolorallocate( $im, 58, 39, 68 );
-	$velvet_l = imagecolorallocate( $im, 78, 53, 90 );
+	$blush_lt = imagecolorallocate( $im, 249, 218, 230 );
+	$velvet   = imagecolorallocate( $im, 54, 35, 65 );
+	$velvet_l = imagecolorallocate( $im, 78, 52, 92 );
 
-	$draw_pearl = static function ( $img, int $cx, int $cy, int $d ) use ( $pearl_sh, $pearl_md, $pearl_hi, $gold_mid ): void {
-		imagefilledellipse( $img, $cx, $cy, $d, $d, $pearl_sh );
+	$draw_pearl = static function ( $img, int $cx, int $cy, int $d ) use ( $pearl_sh, $pearl_md, $pearl_hi, $gold_dk, $gold_lt ): void {
+		imagefilledellipse( $img, $cx + 2, $cy + 3, $d, $d, $pearl_sh );
 		imagefilledellipse( $img, $cx - (int) round( $d * 0.04 ), $cy - (int) round( $d * 0.04 ), (int) round( $d * 0.90 ), (int) round( $d * 0.90 ), $pearl_md );
-		imagefilledellipse( $img, $cx - (int) round( $d * 0.16 ), $cy - (int) round( $d * 0.18 ), (int) round( $d * 0.34 ), (int) round( $d * 0.28 ), $pearl_hi );
+		imagefilledellipse( $img, $cx - (int) round( $d * 0.16 ), $cy - (int) round( $d * 0.19 ), (int) round( $d * 0.36 ), (int) round( $d * 0.26 ), $pearl_hi );
+		imagefilledellipse( $img, $cx + (int) round( $d * 0.18 ), $cy + (int) round( $d * 0.22 ), (int) round( $d * 0.18 ), (int) round( $d * 0.12 ), $gold_lt );
 		imagesetthickness( $img, 3 );
-		imageellipse( $img, $cx, $cy, $d, $d, $gold_mid );
+		imageellipse( $img, $cx, $cy, $d, $d, $gold_dk );
 	};
 
-	$draw_sparkle = static function ( $img, int $cx, int $cy, int $r, $col ): void {
+	$draw_sparkle = static function ( $img, int $cx, int $cy, int $r, $col, $hi ): void {
 		$s = (int) round( $r * 0.22 );
 		imagefilledpolygon( $img, [
 			$cx, $cy - $r,
@@ -170,105 +198,108 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 			$cx - $r, $cy,
 			$cx - $s, $cy - $s,
 		], $col );
+		imagefilledellipse( $img, $cx, $cy, (int) round( $r * 0.34 ), (int) round( $r * 0.34 ), $hi );
 	};
 
-	// Floor tabletop shadow
-	imagefilledellipse( $im, 800, 965, 560, 64, $shadow2 );
+	// Soft tabletop floor shadow
+	imagefilledellipse( $im, 800, 965, 580, 68, $shadow2 );
 	imagefilledellipse( $im, 800, 965, 360, 36, $shadow );
 
 	if ( 'ring' === $motif ) {
-		// Sculpted gold solitaire pearl ring
-		imagesetthickness( $im, 28 );
-		imageellipse( $im, 800, 680, 440, 390, $gold_dk );
-		imagesetthickness( $im, 16 );
-		imageellipse( $im, 796, 676, 440, 390, $gold_mid );
-		imagesetthickness( $im, 6 );
-		imageellipse( $im, 792, 672, 434, 384, $gold_lt );
-		// Bezel collar & side diamonds
-		imagefilledellipse( $im, 800, 488, 178, 70, $gold_dk );
-		imagefilledellipse( $im, 800, 480, 166, 56, $gold_mid );
-		imagefilledellipse( $im, 702, 486, 36, 36, $pearl_hi );
-		imageellipse( $im, 702, 486, 38, 38, $gold_mid );
-		imagefilledellipse( $im, 898, 486, 36, 36, $pearl_hi );
-		imageellipse( $im, 898, 486, 38, 38, $gold_mid );
+		// Sculpted 18K gold solitaire pearl ring with multi-stop metallic highlight
+		imagesetthickness( $im, 30 );
+		imageellipse( $im, 802, 682, 444, 392, $gold_brz );
+		imagesetthickness( $im, 20 );
+		imageellipse( $im, 798, 678, 442, 390, $gold_mid );
+		imagesetthickness( $im, 8 );
+		imageellipse( $im, 793, 673, 434, 382, $gold_lt );
+		imagesetthickness( $im, 3 );
+		imagearc( $im, 790, 670, 428, 376, 195, 330, $gold_hi );
+		// Bezel collar & faceted side zircon accents
+		imagefilledellipse( $im, 800, 488, 182, 72, $gold_brz );
+		imagefilledellipse( $im, 800, 480, 168, 56, $gold_mid );
+		imagefilledellipse( $im, 796, 474, 148, 34, $gold_lt );
+		foreach ( [ 698, 902 ] as $dx ) {
+			imagefilledellipse( $im, $dx, 486, 40, 40, $gold_dk );
+			imagefilledellipse( $im, $dx, 486, 30, 30, $pearl_hi );
+			imagefilledellipse( $im, $dx - 4, $dx > 800 ? 482 : 482, 12, 12, $gold_hi );
+		}
 		// Hero natural pearl
-		$draw_pearl( $im, 800, 430, 164 );
-		$draw_sparkle( $im, 1020, 380, 32, $gold_mid );
-		$draw_sparkle( $im, 580, 440, 22, $gold_lt );
+		$draw_pearl( $im, 800, 428, 168 );
+		$draw_sparkle( $im, 1025, 378, 34, $gold_mid, $gold_hi );
+		$draw_sparkle( $im, 575, 442, 24, $gold_lt, $pearl_hi );
 	} elseif ( 'earrings' === $motif ) {
 		// Graceful matched pair of pearl-drop gold earrings
 		foreach ( [ 610, 990 ] as $ex ) {
-			// Stud post + zircon top
-			imagefilledellipse( $im, $ex, 350, 64, 64, $gold_mid );
-			imagefilledellipse( $im, $ex, 350, 42, 42, $pearl_hi );
-			// Slender gold drop bar
-			imagesetthickness( $im, 10 );
-			imageline( $im, $ex, 382, $ex, 505, $gold_dk );
+			imagefilledellipse( $im, $ex, 350, 68, 68, $gold_brz );
+			imagefilledellipse( $im, $ex, 348, 58, 58, $gold_mid );
+			imagefilledellipse( $im, $ex, 348, 38, 38, $pearl_hi );
+			imagesetthickness( $im, 11 );
+			imageline( $im, $ex, 384, $ex, 505, $gold_brz );
 			imagesetthickness( $im, 5 );
-			imageline( $im, $ex - 2, 382, $ex - 2, 505, $gold_lt );
-			// Open teardrop golden frame (pointed arch + soft bottom curve)
-			imagesetthickness( $im, 16 );
-			imagearc( $im, $ex, 650, 220, 280, 0, 180, $gold_dk );
-			imagesetthickness( $im, 9 );
+			imageline( $im, $ex - 2, 384, $ex - 2, 505, $gold_lt );
+			imagesetthickness( $im, 18 );
+			imagearc( $im, $ex, 650, 224, 282, 0, 180, $gold_brz );
+			imagesetthickness( $im, 10 );
 			imagearc( $im, $ex - 2, 648, 220, 280, 0, 180, $gold_mid );
-			imagesetthickness( $im, 14 );
-			imageline( $im, $ex, 495, $ex - 110, 650, $gold_dk );
-			imageline( $im, $ex, 495, $ex + 110, 650, $gold_dk );
+			imagesetthickness( $im, 4 );
+			imagearc( $im, $ex - 4, 646, 214, 274, 15, 165, $gold_hi );
+			imagesetthickness( $im, 15 );
+			imageline( $im, $ex, 495, $ex - 112, 650, $gold_brz );
+			imageline( $im, $ex, 495, $ex + 112, 650, $gold_brz );
 			imagesetthickness( $im, 7 );
-			imageline( $im, $ex, 495, $ex - 108, 650, $gold_lt );
-			imageline( $im, $ex, 495, $ex + 108, 650, $gold_lt );
-			// Suspended luminous pearl inside drop
-			$draw_pearl( $im, $ex, 695, 114 );
+			imageline( $im, $ex, 495, $ex - 109, 650, $gold_lt );
+			imageline( $im, $ex, 495, $ex + 109, 650, $gold_lt );
+			$draw_pearl( $im, $ex, 695, 118 );
 		}
-		$draw_sparkle( $im, 800, 320, 28, $gold_mid );
+		$draw_sparkle( $im, 800, 320, 30, $gold_mid, $gold_hi );
 	} elseif ( 'bracelet' === $motif ) {
-		// Sculpted oval tennis cuff bracelet studded with zircon stones
-		imagesetthickness( $im, 34 );
-		imageellipse( $im, 800, 620, 760, 420, $gold_dk );
-		imagesetthickness( $im, 20 );
+		// Sculpted oval 18K tennis cuff bracelet studded with sparkling zircon stones
+		imagesetthickness( $im, 36 );
+		imageellipse( $im, 802, 622, 764, 422, $gold_brz );
+		imagesetthickness( $im, 22 );
 		imageellipse( $im, 798, 616, 760, 420, $gold_mid );
-		imagesetthickness( $im, 7 );
-		imageellipse( $im, 795, 610, 752, 412, $gold_lt );
-		// Tennis zircon stones along the front half
+		imagesetthickness( $im, 8 );
+		imageellipse( $im, 794, 610, 750, 410, $gold_lt );
+		imagesetthickness( $im, 3 );
+		imagearc( $im, 792, 606, 744, 404, 190, 350, $gold_hi );
 		for ( $i = 0; $i < 13; $i++ ) {
 			$ang = deg2rad( 12 + $i * 13 );
 			$sx  = (int) round( 800 + cos( $ang ) * 380 );
 			$sy  = (int) round( 620 + sin( $ang ) * 210 );
-			imagefilledellipse( $im, $sx, $sy, 46, 46, $gold_dk );
-			imagefilledellipse( $im, $sx, $sy, 34, 34, $pearl_hi );
-			imagefilledellipse( $im, $sx - 4, $sy - 4, 14, 14, $blush_lt );
+			imagefilledellipse( $im, $sx, $sy, 48, 48, $gold_brz );
+			imagefilledellipse( $im, $sx, $sy, 38, 38, $gold_lt );
+			imagefilledellipse( $im, $sx, $sy, 30, 30, $pearl_hi );
+			imagefilledellipse( $im, $sx - 4, $sy - 4, 12, 12, $blush_lt );
 		}
-		$draw_sparkle( $im, 1130, 430, 34, $gold_mid );
-		$draw_sparkle( $im, 470, 490, 24, $gold_lt );
+		$draw_sparkle( $im, 1135, 425, 36, $gold_mid, $gold_hi );
+		$draw_sparkle( $im, 468, 488, 24, $gold_lt, $pearl_hi );
 	} elseif ( 'gift' === $motif ) {
-		// Chic velvet luxury gift box with silk blush ribbon & bow
-		// Box base
+		// Chic plum-velvet luxury gift box with satin blush ribbon & pearl knot
 		imagefilledrectangle( $im, 490, 520, 1110, 910, $velvet );
-		// Box lid overhanging slightly
-		imagefilledrectangle( $im, 462, 442, 1138, 550, $velvet_l );
-		imagesetthickness( $im, 5 );
-		imageline( $im, 462, 550, 1138, 550, $gold_mid );
-		// Vertical silk blush ribbon
-		imagefilledrectangle( $im, 756, 442, 844, 910, $blush );
-		imagefilledrectangle( $im, 774, 442, 792, 910, $blush_lt );
-		// Sculpted silk ribbon bow loops
-		imagefilledellipse( $im, 704, 392, 170, 100, $blush );
-		imagefilledellipse( $im, 710, 396, 100, 44, $velvet_l );
-		imagefilledellipse( $im, 896, 392, 170, 100, $blush );
-		imagefilledellipse( $im, 890, 396, 100, 44, $velvet_l );
-		imagefilledellipse( $im, 800, 424, 92, 68, $blush_lt );
-		// Subtle golden corner monogram & sparkle
-		$draw_sparkle( $im, 1160, 360, 34, $gold_mid );
-		$draw_sparkle( $im, 430, 420, 24, $gold_mid );
-		$draw_pearl( $im, 800, 424, 42 );
+		imagefilledrectangle( $im, 460, 440, 1140, 552, $velvet_l );
+		imagesetthickness( $im, 6 );
+		imageline( $im, 460, 552, 1140, 552, $gold_mid );
+		imagesetthickness( $im, 2 );
+		imageline( $im, 460, 556, 1140, 556, $gold_lt );
+		imagefilledrectangle( $im, 754, 440, 846, 910, $blush );
+		imagefilledrectangle( $im, 772, 440, 796, 910, $blush_lt );
+		imagefilledellipse( $im, 702, 390, 174, 102, $blush );
+		imagefilledellipse( $im, 708, 395, 102, 44, $velvet_l );
+		imagefilledellipse( $im, 898, 390, 174, 102, $blush );
+		imagefilledellipse( $im, 892, 395, 102, 44, $velvet_l );
+		imagefilledellipse( $im, 800, 424, 96, 70, $blush_lt );
+		$draw_sparkle( $im, 1162, 358, 36, $gold_mid, $gold_hi );
+		$draw_sparkle( $im, 430, 420, 26, $gold_lt, $pearl_hi );
+		$draw_pearl( $im, 800, 424, 46 );
 	} elseif ( 'brooch' === $motif ) {
-		// Ornate 8-point celestial gold starburst brooch with central pearl
+		// Ornate 8-point celestial 18K gold starburst brooch with central natural pearl
 		$cx = 800;
 		$cy = 590;
 		for ( $i = 0; $i < 8; $i++ ) {
 			$ang  = deg2rad( $i * 45 );
-			$len  = ( 0 === $i % 2 ) ? 320 : 215;
-			$wid  = ( 0 === $i % 2 ) ? 46 : 32;
+			$len  = ( 0 === $i % 2 ) ? 328 : 220;
+			$wid  = ( 0 === $i % 2 ) ? 48 : 34;
 			$perp = $ang + M_PI_2;
 			$pts  = [
 				(int) round( $cx + cos( $ang ) * $len ), (int) round( $cy + sin( $ang ) * $len ),
@@ -277,34 +308,41 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 				(int) round( $cx - cos( $perp ) * $wid ), (int) round( $cy - sin( $perp ) * $wid ),
 			];
 			imagefilledpolygon( $im, $pts, ( 0 === $i % 2 ) ? $gold_mid : $gold_dk );
-			// Tip zircon dot
-			$tx = (int) round( $cx + cos( $ang ) * ( $len + 18 ) );
-			$ty = (int) round( $cy + sin( $ang ) * ( $len + 18 ) );
-			imagefilledellipse( $im, $tx, $ty, 26, 26, $gold_lt );
+			// Specular gold ridge along each ray
+			imagesetthickness( $im, 5 );
+			imageline( $im, $cx, $cy, (int) round( $cx + cos( $ang ) * ( $len - 24 ) ), (int) round( $cy + sin( $ang ) * ( $len - 24 ) ), $gold_lt );
+			// Tip zircon jewel
+			$tx = (int) round( $cx + cos( $ang ) * ( $len + 20 ) );
+			$ty = (int) round( $cy + sin( $ang ) * ( $len + 20 ) );
+			imagefilledellipse( $im, $tx, $ty, 30, 30, $gold_brz );
+			imagefilledellipse( $im, $tx, $ty, 22, 22, $gold_lt );
 			imagefilledellipse( $im, $tx, $ty, 14, 14, $pearl_hi );
 		}
-		imagefilledellipse( $im, $cx, $cy, 194, 194, $gold_dk );
-		imagefilledellipse( $im, $cx, $cy, 174, 174, $gold_lt );
-		$draw_pearl( $im, $cx, $cy, 142 );
+		imagefilledellipse( $im, $cx, $cy, 200, 200, $gold_brz );
+		imagefilledellipse( $im, $cx, $cy, 180, 180, $gold_lt );
+		$draw_pearl( $im, $cx, $cy, 146 );
+		$draw_sparkle( $im, 1080, 390, 28, $gold_mid, $gold_hi );
 	} else {
-		// Necklace: delicate draped golden double chain + golden crescent + suspended pearl
-		imagesetthickness( $im, 12 );
-		imagearc( $im, 800, 120, 880, 940, 22, 158, $gold_dk );
-		imagesetthickness( $im, 6 );
+		// Necklace: delicate draped 18K golden double chain + sculpted crescent + luminous pearl
+		imagesetthickness( $im, 14 );
+		imagearc( $im, 800, 120, 884, 944, 22, 158, $gold_brz );
+		imagesetthickness( $im, 7 );
 		imagearc( $im, 798, 118, 880, 940, 22, 158, $gold_lt );
 		imagesetthickness( $im, 6 );
 		imagearc( $im, 800, 90, 740, 820, 26, 154, $gold_mid );
-		// Pendant bail
 		imagesetthickness( $im, 10 );
-		imageellipse( $im, 800, 608, 34, 48, $gold_dk );
-		// Crescent moon formed by gold disc + soft backdrop cutout circle
+		imageellipse( $im, 800, 608, 36, 50, $gold_brz );
+		imagesetthickness( $im, 4 );
+		imageellipse( $im, 799, 606, 32, 46, $gold_lt );
+		// Sculpted crescent moon with metallic rim
 		$cutout = imagecolorallocate( $im, $pal[0][0], $pal[0][1], $pal[0][2] );
-		imagefilledellipse( $im, 800, 725, 224, 224, $gold_mid );
+		imagefilledellipse( $im, 802, 727, 230, 230, $gold_brz );
+		imagefilledellipse( $im, 798, 723, 222, 222, $gold_mid );
+		imagefilledellipse( $im, 790, 718, 202, 202, $gold_lt );
 		imagefilledellipse( $im, 838, 702, 174, 174, $cutout );
-		// Luminous pearl nestled inside crescent
-		$draw_pearl( $im, 822, 718, 96 );
-		$draw_sparkle( $im, 1030, 560, 30, $gold_mid );
-		$draw_sparkle( $im, 560, 610, 22, $gold_lt );
+		$draw_pearl( $im, 822, 718, 100 );
+		$draw_sparkle( $im, 1035, 558, 32, $gold_mid, $gold_hi );
+		$draw_sparkle( $im, 558, 608, 24, $gold_lt, $pearl_hi );
 	}
 
 	// Downsample 2x -> 800x600 for silky anti-aliased output
@@ -326,7 +364,7 @@ function create_studio_demo_image( string $slug, string $motif = 'necklace' ): i
 	if ( is_wp_error( $att_id ) || ! $att_id ) {
 		return 0;
 	}
-	update_post_meta( $att_id, '_atheela_demo_art', 'v2' );
+	update_post_meta( $att_id, '_atheela_demo_art', 'v3' );
 	require_once ABSPATH . 'wp-admin/includes/image.php';
 	$meta = wp_generate_attachment_metadata( $att_id, $file );
 	if ( is_array( $meta ) ) {

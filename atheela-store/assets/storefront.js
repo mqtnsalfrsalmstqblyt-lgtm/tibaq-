@@ -175,12 +175,67 @@
       .forEach((b) => b.classList.toggle('is-current', b.dataset.jump === id));
   }
 
-  // Category pills
+  // Category pills with smart icons & horizontal scroll rail arrows
+  const categoryIconMap = [
+    [/هدايا|هدية|طقم|أطقم/, 'gift'],
+    [/خواتم|خاتم|دبل/, 'ring'],
+    [/سلاسل|سلسال|عقود|عقد|قلاد|تعليق/, 'pendant'],
+    [/ساعات|ساعة/, 'clock'],
+    [/ميدال|مفات/, 'keys'],
+    [/حقائب|حقيب|شنط/, 'bag'],
+    [/(?:^|[\s\-،\/])(?:ال)?(?:أساور|اساور|سوار)|مجوهر/, 'gem'],
+    [/أقراط|اقراط|حلق|بروش|إكسسوار|اكسسوار/, 'spark'],
+  ];
+
+  const categoryIconFor = (slug, name) => {
+    if (slug === 'all') return 'grid';
+    const hit = categoryIconMap.find(([re]) => re.test(String(name || '')));
+    return hit ? hit[1] : '';
+  };
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const railEl = $('#categoryPills');
+  const priorArrow = $('#catPrior');
+  const moreArrow = $('#catMore');
+
+  function updateCategoryRail() {
+    if (!railEl || !priorArrow || !moreArrow) return;
+    const maxScroll = Math.max(0, railEl.scrollWidth - railEl.clientWidth);
+    const fits = maxScroll <= 2;
+    const dist = Math.abs(railEl.scrollLeft);
+    priorArrow.hidden = fits || dist <= 2;
+    moreArrow.hidden = fits || maxScroll - dist <= 2;
+    railEl.style.setProperty('--rail-left', moreArrow.hidden ? '1' : '0');
+    railEl.style.setProperty('--rail-right', priorArrow.hidden ? '1' : '0');
+  }
+
+  function stepCategoryRail(dir) {
+    if (!railEl) return;
+    railEl.scrollBy({
+      left: dir * Math.max(120, railEl.clientWidth * 0.65),
+      behavior: reducedMotion.matches ? 'auto' : 'smooth',
+    });
+  }
+
+  priorArrow?.addEventListener('click', () => stepCategoryRail(1));
+  moreArrow?.addEventListener('click', () => stepCategoryRail(-1));
+  railEl?.addEventListener('scroll', updateCategoryRail, { passive: true });
+  railEl?.addEventListener('focusin', (e) => {
+    if (e.target.matches?.('button:focus-visible')) {
+      e.target.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' });
+    }
+  });
+  if (railEl && 'ResizeObserver' in window) {
+    new ResizeObserver(updateCategoryRail).observe(railEl);
+  }
+  window.addEventListener('resize', updateCategoryRail, { passive: true });
+  document.fonts?.ready.then(updateCategoryRail);
+
   function renderFilters() {
-    const box = $('#categoryPills');
+    const box = railEl;
+    if (!box) return;
     const items = [{ slug: 'all', name: 'الكل' }, ...categories];
     if (items.length <= 1) {
-      // Fallback: derive categories from loaded products if taxonomy terms weren't ordered
       const seen = new Set();
       products.forEach((p) => {
         if (p.catSlug && p.catSlug !== 'all' && !seen.has(p.catSlug)) {
@@ -190,19 +245,22 @@
       });
     }
     box.innerHTML = items
-      .map(
-        (cat) =>
+      .map((cat) => {
+        const sym = categoryIconFor(cat.slug, cat.name);
+        return (
           '<button type="button" class="cat-pill" data-cat="' +
           safe(cat.slug) +
           '" aria-pressed="' +
           String(activeCat === cat.slug) +
           '">' +
-          (cat.slug === 'all' ? icon('grid') : '') +
+          (sym ? icon(sym) : '') +
           '<span>' +
           safe(cat.name) +
-          '</span></button>',
-      )
+          '</span></button>'
+        );
+      })
       .join('');
+    updateCategoryRail();
   }
 
   const discountLabel = (price, regular) => {
@@ -237,7 +295,7 @@
     );
   };
 
-  function cardHtml(p) {
+  function cardHtml(p, index = 0) {
     const fav = favorites.has(p.id);
     const inCart = inCartQty(p.id);
     const disc = discountLabel(p.price, p.regular);
@@ -293,7 +351,9 @@
       safe(p.thumb || p.image) +
       '" alt="' +
       safe(p.name) +
-      '" loading="lazy" width="600" height="450"></button><button type="button" class="card-fav" data-fav="' +
+      '" loading="' +
+      (index < 4 ? 'eager' : 'lazy') +
+      '" decoding="async" width="600" height="450"></button><button type="button" class="card-fav" data-fav="' +
       p.id +
       '" aria-pressed="' +
       fav +
@@ -568,6 +628,36 @@
     openDialog('productDialog');
   }
 
+  // Shared parent-stock awareness across simple products & sibling variations
+  function reservedInCart(stockId, productId, variationId) {
+    const items = Array.isArray(cart.items) ? cart.items : [];
+    return items.reduce((acc, it) => {
+      if (stockId > 0) return Number(it.stockId) === stockId ? acc + (Number(it.qty) || 0) : acc;
+      if (variationId > 0) return Number(it.variationId) === variationId ? acc + (Number(it.qty) || 0) : acc;
+      return Number(it.productId) === productId ? acc + (Number(it.qty) || 0) : acc;
+    }, 0);
+  }
+
+  function remainingStock(p, variation) {
+    const target = variation || p;
+    const rawMax = Number(target?.max) || 0;
+    if (rawMax <= 0) return 0;
+    const stockId = Number(target?.stockId) || 0;
+    const reserved = reservedInCart(stockId, p.id, variation ? variation.id : 0);
+    return Math.max(0, rawMax - reserved);
+  }
+
+  function cartItemCanInc(item) {
+    const max = Number(item.max) || 0;
+    if (max <= 0) return true;
+    const stockId = Number(item.stockId) || 0;
+    if (stockId > 0) {
+      const totalUsed = reservedInCart(stockId, item.productId, item.variationId);
+      return totalUsed < max;
+    }
+    return (Number(item.qty) || 0) < max;
+  }
+
   function updateDetail() {
     const p = productById.get(detailId);
     if (!p) return;
@@ -576,8 +666,9 @@
     const variation = isVar ? matchedVariation(p) : null;
     const price = variation ? variation.price : p.price;
     const regular = variation ? variation.regular : p.regular;
-    const max = isVar ? (variation ? variation.max : 0) : p.max;
+    const rawMax = isVar ? (variation ? variation.max : 0) : p.max;
     const inStock = isVar ? Boolean(variation && variation.inStock) : p.inStock;
+    const available = inStock ? remainingStock(p, variation) : 0;
     const stockQty = variation ? variation.stockQty : p.stockQty;
 
     if (variation?.image) {
@@ -594,8 +685,11 @@
     if (!inStock) {
       stockEl.textContent = isVar && !variation ? 'اختاري الخيار المناسب' : 'نفدت الكمية';
       stockEl.classList.add('is-out');
-    } else if (typeof stockQty === 'number' && stockQty > 0 && stockQty <= 3) {
-      stockEl.textContent = 'متبقي ' + arCount(stockQty, 'piece') + ' فقط';
+    } else if (available <= 0) {
+      stockEl.textContent = 'كل الكمية المتاحة في سلتكِ';
+      stockEl.classList.add('is-low');
+    } else if (typeof stockQty === 'number' && available > 0 && available <= 3) {
+      stockEl.textContent = 'متبقي ' + arCount(available, 'piece') + ' فقط';
       stockEl.classList.add('is-low');
     } else {
       stockEl.textContent = 'متوفر وجاهز للشحن';
@@ -604,25 +698,28 @@
     const addBtn = $('#detailAdd');
     const addLabel = addBtn.querySelector('span');
 
-    if (!inStock || max <= 0) {
+    if (!inStock || rawMax <= 0 || available <= 0) {
       quantity = 0;
       $('#qtyValue').textContent = '0';
       $('#qtyMinus').disabled = true;
       $('#qtyPlus').disabled = true;
       addBtn.disabled = true;
-      if (addLabel) addLabel.textContent = isVar && !variation ? 'اختاري الخيارات' : 'نفدت الكمية';
+      if (addLabel) {
+        addLabel.textContent =
+          isVar && !variation ? 'اختاري الخيارات' : inStock && available <= 0 ? 'الكمية كاملة في السلة' : 'نفدت الكمية';
+      }
       $('#detailTotal').textContent = money(0);
-      $('#detailLimit').textContent = '';
+      $('#detailLimit').textContent = inStock && available <= 0 ? 'كل الكمية المتاحة في سلتكِ.' : '';
     } else {
-      quantity = Math.max(1, Math.min(max, quantity || 1));
+      quantity = Math.max(1, Math.min(available, quantity || 1));
       $('#qtyValue').textContent = String(quantity);
       $('#qtyMinus').disabled = quantity <= 1;
-      $('#qtyPlus').disabled = quantity >= max;
+      $('#qtyPlus').disabled = quantity >= available;
       addBtn.disabled = false;
       if (addLabel) addLabel.textContent = 'أضيفي للسلة';
       $('#detailTotal').textContent = money(price * quantity);
       $('#detailLimit').textContent =
-        max <= 5 && quantity === max ? 'الحد المتاح حاليًا هو ' + arCount(max, 'piece') + '.' : '';
+        available <= 5 && quantity === available ? 'الحد المتاح حاليًا هو ' + arCount(available, 'piece') + '.' : '';
     }
 
     const fav = favorites.has(detailId);
@@ -775,7 +872,7 @@
             '" data-qty="' +
             item.qty +
             '" ' +
-            (item.max > 0 && item.qty >= item.max ? 'disabled' : '') +
+            (!cartItemCanInc(item) ? 'disabled' : '') +
             ' aria-label="زيادة كمية ' +
             safe(item.name) +
             '">' +
@@ -1053,8 +1150,8 @@
   $('#qtyPlus')?.addEventListener('click', () => {
     const p = productById.get(detailId);
     const v = p?.type === 'variable' ? matchedVariation(p) : null;
-    const max = p?.type === 'variable' ? (v?.max ?? 1) : (p?.max ?? 1);
-    quantity = Math.min(max, quantity + 1);
+    const avail = p ? remainingStock(p, v) : 1;
+    quantity = Math.min(Math.max(1, avail), quantity + 1);
     updateDetail();
   });
   $('#detailAdd')?.addEventListener('click', async () => {
@@ -1122,11 +1219,41 @@
     });
   }
 
+  // Deep-linking to any product via #piece-ID (local cache + live AJAX fallback for paginated catalogs)
+  async function openLinkedProduct() {
+    const m = /^#piece-(\d+)$/.exec(location.hash);
+    if (!m) return;
+    const id = Number(m[1]);
+    if (!id) return;
+    if (productById.has(id)) {
+      detail(id);
+      return;
+    }
+    try {
+      const res = await fetch(store.endpoints.catalog + '&product_id=' + encodeURIComponent(String(id)), {
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data.ok && data.product) {
+        registerProducts([data.product]);
+        detail(data.product.id);
+      }
+    } catch {}
+  }
+  $('#productDialog')?.addEventListener('close', () => {
+    if (/^#piece-\d+$/.test(location.hash)) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  });
+  window.addEventListener('hashchange', openLinkedProduct);
+
   // Initial paint + live cart bootstrap (cache-safe)
   renderFilters();
   renderGrid();
   renderFavorites();
   renderCart();
   updateCounts();
-  fetchCartBootstrap();
+  fetchCartBootstrap().finally(openLinkedProduct);
 })();
