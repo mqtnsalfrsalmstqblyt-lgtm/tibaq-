@@ -2,7 +2,7 @@
 /**
  * Plugin Name: رونق — ترقية تجربة المتجر (Rawnaq UX Upgrade)
  * Description: طبقة تحسينات مستقلة فوق محرك رونق: شريط إعلانات، واتساب، صفحات السياسات، اختيار مقاس الخواتم، حقول دفع سعودية، شارات ثقة، أقسام رئيسية إضافية، وإصلاحات واجهة وإمكانية وصول. لا تعدّل ملفات المحرك.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: Rawnaq Commerce
  * Requires at least: 6.3
  * Requires PHP: 7.4
@@ -14,7 +14,7 @@
 
 if (!defined('ABSPATH')) { exit; }
 
-define('RUX_VERSION', '1.2.1');
+define('RUX_VERSION', '1.2.2');
 define('RUX_FILE', __FILE__);
 define('RUX_DIR', plugin_dir_path(__FILE__));
 define('RUX_URL', plugin_dir_url(__FILE__));

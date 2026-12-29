@@ -122,10 +122,12 @@ body.rux-has-wa-float a.snr-wa-float {
   align-items: center;
   justify-content: center;
   gap: 0;
+  width: 46px;
   min-width: 46px;
   min-block-size: 46px;
   height: 46px;
-  padding: 0 12px;
+  padding: 0;
+  box-sizing: border-box;
   border-radius: var(--rux-pill);
   background: linear-gradient(135deg, #168344 0%, #0f6232 100%);
   color: #ffffff !important;
@@ -159,6 +161,7 @@ body.rux-has-wa-float a.snr-wa-float {
 @media (min-width: 761px) {
   .rux-wa-float:hover,
   .rux-wa-float:focus-visible {
+    width: auto;
     gap: 7px;
     padding: 0 16px;
   }
@@ -1040,11 +1043,11 @@ footer [aria-label*="روابط"] a {
     display: none !important;
   }
 
-  /* Product Cards: modern frosted-glass heart circle + aligned frosted mint sale badge */
+  /* Product Cards: modern fluid heart (56% optical fill) inside sleek frosted liquid-glass circle */
   body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card,
   .snr-custom-header ul.products li.product .snr-favorite-toggle--card {
     position: absolute !important;
-    inset: 5px auto auto 5px !important;
+    inset: 4px auto auto 4px !important;
     width: 44px !important;
     height: 44px !important;
     min-width: 44px !important;
@@ -1063,50 +1066,53 @@ footer [aria-label*="روابط"] a {
   }
   body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph,
   .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph {
-    width: 36px !important;
-    height: 36px !important;
+    width: 34px !important;
+    height: 34px !important;
     display: grid !important;
     place-items: center !important;
     border-radius: 50% !important;
     font-size: 0 !important;
     line-height: 0 !important;
-    background: rgba(255, 253, 249, 0.86) !important;
-    backdrop-filter: blur(10px) saturate(1.25) !important;
-    -webkit-backdrop-filter: blur(10px) saturate(1.25) !important;
-    border: 1px solid rgba(67, 14, 35, 0.12) !important;
-    box-shadow: 0 4px 12px rgba(42, 7, 21, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75) !important;
+    background: rgba(255, 255, 255, 0.8) !important;
+    backdrop-filter: blur(12px) saturate(1.4) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(1.4) !important;
+    border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    box-shadow: 0 2px 10px rgba(32, 6, 16, 0.13) !important;
     color: #430e23 !important;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
   }
   body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before,
   .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before {
     content: "" !important;
     display: block !important;
-    width: 17px !important;
-    height: 17px !important;
+    width: 19px !important;
+    height: 19px !important;
+    transform: translateY(0.75px) !important;
     background: currentColor !important;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5c-.4 0-.8-.15-1.1-.42C5.4 15.2 2.5 12.4 2.5 8.8A5.2 5.2 0 0 1 7.7 3.5c1.7 0 3.3.82 4.3 2.15 1-1.33 2.6-2.15 4.3-2.15a5.2 5.2 0 0 1 5.2 5.3c0 3.6-2.9 6.4-8.4 11.28-.3.27-.7.42-1.1.42Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20.5c-.4 0-.8-.15-1.1-.42C5.4 15.2 2.5 12.4 2.5 8.8A5.2 5.2 0 0 1 7.7 3.5c1.7 0 3.3.82 4.3 2.15 1-1.33 2.6-2.15 4.3-2.15a5.2 5.2 0 0 1 5.2 5.3c0 3.6-2.9 6.4-8.4 11.28-.3.27-.7.42-1.1.42Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
   }
+  /* Active / Saved state: luminous frosted circle + rich ruby-velvet filled heart (airy, modern, zero clunky dark dot) */
   body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph,
   .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph {
-    background: linear-gradient(135deg, #6d1839 0%, #430e23 100%) !important;
-    color: #ffffff !important;
-    border-color: rgba(232, 202, 143, 0.58) !important;
-    box-shadow: 0 6px 16px rgba(67, 14, 35, 0.28), 0 0 0 2px rgba(232, 202, 143, 0.32) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #9e1846 !important;
+    border-color: rgba(158, 24, 70, 0.16) !important;
+    box-shadow: 0 4px 14px rgba(67, 14, 35, 0.18) !important;
   }
   body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph::before,
   .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="true"] .snr-fav-glyph::before {
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    transform: translateY(0.75px) scale(1.04) !important;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 20.5c-.4 0-.8-.15-1.1-.42C5.4 15.2 2.5 12.4 2.5 8.8A5.2 5.2 0 0 1 7.7 3.5c1.7 0 3.3.82 4.3 2.15 1-1.33 2.6-2.15 4.3-2.15a5.2 5.2 0 0 1 5.2 5.3c0 3.6-2.9 6.4-8.4 11.28-.3.27-.7.42-1.1.42Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23000'%3E%3Cpath d='M12 20.5c-.4 0-.8-.15-1.1-.42C5.4 15.2 2.5 12.4 2.5 8.8A5.2 5.2 0 0 1 7.7 3.5c1.7 0 3.3.82 4.3 2.15 1-1.33 2.6-2.15 4.3-2.15a5.2 5.2 0 0 1 5.2 5.3c0 3.6-2.9 6.4-8.4 11.28-.3.27-.7.42-1.1.42Z'/%3E%3C/svg%3E") center/contain no-repeat !important;
   }
   @media (hover: hover) {
-    body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card[aria-pressed="false"]:hover .snr-fav-glyph,
-    .snr-custom-header ul.products li.product .snr-favorite-toggle--card[aria-pressed="false"]:hover .snr-fav-glyph {
-      transform: scale(1.07) !important;
+    body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card:hover .snr-fav-glyph,
+    .snr-custom-header ul.products li.product .snr-favorite-toggle--card:hover .snr-fav-glyph {
+      transform: scale(1.08) !important;
       background: #ffffff !important;
       color: #9e1846 !important;
-      border-color: rgba(158, 24, 70, 0.22) !important;
       box-shadow: 0 6px 16px rgba(67, 14, 35, 0.16) !important;
     }
   }
@@ -1126,21 +1132,34 @@ footer [aria-label*="روابط"] a {
     font-weight: 700 !important;
   }
 
-  /* Product Cards: modern pill CTAs + matching eye button + 0px shift on added state */
+  /* Product Cards: uniform CTA baseline + modern pill CTAs + 0px shift & high-contrast added state */
   body.rawnaq-flow ul.products li.product,
   .snr-custom-header ul.products li.product {
     position: relative !important;
     box-sizing: border-box !important;
     padding-block-end: 30px !important;
   }
+  body.rawnaq-flow ul.products li.product > a.woocommerce-LoopProduct-link,
+  .snr-custom-header ul.products li.product > a.woocommerce-LoopProduct-link {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    align-self: stretch !important;
+  }
+  body.rawnaq-flow ul.products li.product > a.woocommerce-LoopProduct-link .price,
+  .snr-custom-header ul.products li.product > a.woocommerce-LoopProduct-link .price {
+    margin-top: auto !important;
+  }
   body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button,
   .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button {
     border-radius: 999px !important;
     background: linear-gradient(135deg, #52122b 0%, #3a0b1e 100%) !important;
+    color: #ffffff !important;
     border: 0 !important;
     box-sizing: border-box !important;
     height: 46px !important;
     min-height: 46px !important;
+    align-self: center !important;
     box-shadow: 0 4px 12px rgba(67, 14, 35, 0.15) !important;
     transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease !important;
   }
@@ -1150,6 +1169,7 @@ footer [aria-label*="روابط"] a {
     box-sizing: border-box !important;
     height: 46px !important;
     min-height: 46px !important;
+    align-self: center !important;
     background: #faf5f0 !important;
     border: 1px solid rgba(67, 14, 35, 0.13) !important;
     box-shadow: 0 2px 6px rgba(42, 7, 21, 0.05) !important;
@@ -1163,8 +1183,8 @@ footer [aria-label*="روابط"] a {
     stroke-width: 1.75 !important;
   }
   @media (hover: hover) {
-    body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button:hover,
-    .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button:hover {
+    body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button:not(.added):hover,
+    .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button:not(.added):hover {
       background: linear-gradient(135deg, #6d1839 0%, #4b1027 100%) !important;
       box-shadow: 0 6px 16px rgba(67, 14, 35, 0.24) !important;
       transform: translateY(-1px) !important;
@@ -1208,9 +1228,14 @@ footer [aria-label*="روابط"] a {
   .woocommerce ul.products li.product a.added_to_cart:hover {
     color: var(--rux-burgundy) !important;
   }
+  /* High-specificity Added CTA: always crisp emerald ink on luminous mint pill (beats storefront.css & :has rule) */
+  body.rawnaq-flow ul.products li.product:has(> .m30-quicklook-btn) > a.button.added,
+  .snr-custom-header ul.products li.product:has(> .m30-quicklook-btn) > a.button.added,
+  body.sf-rawnaq-skin-active.rawnaq-flow .woocommerce ul.products li.product a.button.added,
   body.rawnaq-flow ul.products li.product a.button.added,
   .snr-custom-header ul.products li.product a.button.added {
     background: #dcf6ea !important;
+    background-image: none !important;
     border: 0 !important;
     box-shadow: inset 0 0 0 1.5px #96dbbe !important;
     color: #0f3b2c !important;
@@ -1337,13 +1362,13 @@ footer [aria-label*="روابط"] a {
   @media (max-width: 640px) {
     body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph,
     .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph {
-      width: 34px !important;
-      height: 34px !important;
+      width: 32px !important;
+      height: 32px !important;
     }
     body.rawnaq-flow ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before,
     .snr-custom-header ul.products li.product .snr-favorite-toggle--card .snr-fav-glyph::before {
-      width: 16px !important;
-      height: 16px !important;
+      width: 18px !important;
+      height: 18px !important;
     }
     body.rawnaq-flow ul.products li.product .onsale,
     .snr-custom-header ul.products li.product .onsale {
