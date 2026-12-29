@@ -1,0 +1,227 @@
+/* ATHEELA Store v1.0.0 — Harmonized styling for WooCommerce Checkout, Cart, Account & Product pages */
+@font-face {
+  font-family: Tajawal;
+  src: url("fonts/Tajawal-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Tajawal;
+  src: url("fonts/Tajawal-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Tajawal;
+  src: url("fonts/Tajawal-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+body.atheela-wc-page {
+  --night: #1c1625;
+  --ink: #211b2b;
+  --pink: #efbacd;
+  --paper: #fbfafc;
+  --sale: #c4234b;
+  --muted: color-mix(in srgb, var(--ink) 66%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 11%, var(--paper));
+  --soft: color-mix(in srgb, var(--ink) 4.5%, var(--paper));
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  font-family: Tajawal, system-ui, sans-serif !important;
+  overflow-x: clip;
+}
+
+body.atheela-wc-page h1,
+body.atheela-wc-page h2,
+body.atheela-wc-page h3,
+body.atheela-wc-page button,
+body.atheela-wc-page input,
+body.atheela-wc-page select,
+body.atheela-wc-page textarea {
+  font-family: Tajawal, system-ui, sans-serif;
+}
+
+/* Replace clashing default theme blog header & sidebar on WooCommerce checkout/cart/account pages */
+body.atheela-wc-page #masthead,
+body.atheela-wc-page .site-header,
+body.atheela-wc-page #right-sidebar,
+body.atheela-wc-page #left-sidebar,
+body.atheela-wc-page .sidebar,
+body.atheela-wc-page .widget-area {
+  display: none !important;
+}
+
+body.atheela-wc-page #page,
+body.atheela-wc-page .site.grid-container,
+body.atheela-wc-page .site-content,
+body.atheela-wc-page .content-area,
+body.atheela-wc-page #primary {
+  width: 100% !important;
+  max-width: 1180px !important;
+  margin-inline: auto !important;
+  float: none !important;
+  box-sizing: border-box !important;
+}
+body.atheela-wc-page .site-content {
+  padding: 20px 16px 48px !important;
+}
+body.atheela-wc-page .inside-article,
+body.atheela-wc-page .entry-content {
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Fix WooCommerce Blocks RTL width/overflow inside container themes */
+body.atheela-wc-page .wp-block-woocommerce-checkout,
+body.atheela-wc-page .wp-block-woocommerce-cart,
+body.atheela-wc-page .wc-block-checkout,
+body.atheela-wc-page .wc-block-cart {
+  max-width: 100% !important;
+  width: 100% !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+body.atheela-wc-page .wc-block-components-sidebar-layout {
+  margin-inline: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 24px !important;
+}
+body.atheela-wc-page .wc-block-components-sidebar-layout .wc-block-components-main,
+body.atheela-wc-page .wc-block-components-sidebar-layout .wc-block-components-sidebar {
+  padding-inline: 0 !important;
+  box-sizing: border-box !important;
+}
+body.atheela-wc-page .wc-block-components-sidebar-layout .wc-block-components-sidebar {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 20px !important;
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+/* Cohesive Airy Atheela Header on all WooCommerce pages */
+.atheela-wc-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, #ffffff 94%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.atheela-wc-header-inner {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 10px 16px;
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.atheela-wc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none !important;
+  color: var(--ink) !important;
+}
+.atheela-wc-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--pink);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.atheela-wc-word { display: flex; flex-direction: column; line-height: 1.05; }
+.atheela-wc-word b { font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+.atheela-wc-word span { font-size: .6rem; letter-spacing: .18em; direction: ltr; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.atheela-wc-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: .92rem; font-weight: 700; }
+.atheela-wc-nav a { color: var(--ink) !important; text-decoration: none !important; padding: 6px 10px; border-radius: 999px; transition: background .16s ease; }
+.atheela-wc-nav a:hover { background: var(--soft); }
+.atheela-wc-nav .atheela-wc-back { background: var(--pink); color: var(--ink) !important; padding: 7px 15px; }
+.atheela-wc-nav .atheela-wc-back:hover { opacity: .9; }
+
+/* Primary Buttons across Classic & Blocks WooCommerce */
+body.atheela-wc-page .woocommerce a.button.alt,
+body.atheela-wc-page .woocommerce button.button.alt,
+body.atheela-wc-page .woocommerce input.button.alt,
+body.atheela-wc-page .wc-block-components-button.contained,
+body.atheela-wc-page .wc-block-cart__submit-button,
+body.atheela-wc-page .wc-block-components-checkout-place-order-button {
+  background: var(--night) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  min-height: 48px;
+  font-weight: 700 !important;
+  padding-inline: 24px !important;
+  transition: opacity .16s ease, transform .16s ease;
+}
+body.atheela-wc-page .woocommerce a.button.alt:hover,
+body.atheela-wc-page .woocommerce button.button.alt:hover,
+body.atheela-wc-page .wc-block-components-button.contained:hover {
+  opacity: .92;
+  transform: translateY(-1px);
+}
+body.atheela-wc-page .woocommerce a.button:not(.alt),
+body.atheela-wc-page .woocommerce button.button:not(.alt) {
+  background: var(--pink) !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  min-height: 42px;
+}
+
+/* Inputs & Classic Checkout Cards */
+body.atheela-wc-page .woocommerce form .form-row input.input-text,
+body.atheela-wc-page .woocommerce form .form-row textarea,
+body.atheela-wc-page .woocommerce form .form-row select,
+body.atheela-wc-page .select2-container--default .select2-selection--single,
+body.atheela-wc-page .wc-block-components-text-input input,
+body.atheela-wc-page .wc-block-components-combobox input {
+  border-radius: 12px !important;
+  border-color: var(--line) !important;
+  background: #ffffff;
+}
+body.atheela-wc-page #order_review,
+body.atheela-wc-page .woocommerce-billing-fields,
+body.atheela-wc-page .woocommerce-checkout-payment,
+body.atheela-wc-page .cart_totals {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 20px !important;
+  padding: 18px 20px;
+}
+body.atheela-wc-page .woocommerce-info,
+body.atheela-wc-page .woocommerce-message {
+  border-top-color: var(--night) !important;
+  border-radius: 14px;
+  background: #ffffff;
+}
+body.atheela-wc-page .woocommerce-error { border-top-color: var(--sale) !important; border-radius: 14px; }
+body.atheela-wc-page .woocommerce span.onsale {
+  background: var(--sale) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  min-height: auto;
+  min-width: auto;
+  padding: 4px 12px;
+  line-height: 1.4;
+}
+body.atheela-wc-page .site-footer {
+  background: #ffffff !important;
+  border-top: 1px solid var(--line);
+  color: var(--muted) !important;
+}
