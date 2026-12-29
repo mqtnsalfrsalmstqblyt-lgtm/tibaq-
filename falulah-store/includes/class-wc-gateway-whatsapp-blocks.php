@@ -39,9 +39,13 @@ final class WC_Gateway_Falulah_WhatsApp_Blocks extends AbstractPaymentMethodType
 	}
 
 	public function get_payment_method_data(): array {
+		$store_name     = get_settings()['name'];
+		$default_desc   = 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب ' . $store_name . ' لتأكيد المقاس وإتمام الدفع.';
+		$saved_desc     = (string) ( $this->settings['description'] ?? '' );
+		$legacy_default = 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب فلوله لتأكيد المقاس وإتمام الدفع.';
 		return [
 			'title'       => $this->settings['title'] ?? 'الطلب والدفع عبر واتساب',
-			'description' => $this->settings['description'] ?? 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب فلوله لتأكيد المقاس وإتمام الدفع.',
+			'description' => ( '' === $saved_desc || ( 'فلوله' !== $store_name && $saved_desc === $legacy_default ) ) ? $default_desc : $saved_desc,
 			'supports'    => [ 'products' ],
 		];
 	}

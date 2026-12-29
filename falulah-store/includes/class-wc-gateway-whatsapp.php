@@ -27,9 +27,13 @@ add_action( 'plugins_loaded', static function (): void {
 				$this->init_form_fields();
 				$this->init_settings();
 
+				$store_name            = get_settings()['name'];
+				$default_desc          = 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب ' . $store_name . ' لتأكيد المقاس وإتمام الدفع.';
 				$this->enabled         = $this->get_option( 'enabled', 'no' );
 				$this->title           = $this->get_option( 'title', 'الطلب والدفع عبر واتساب' );
-				$this->description     = $this->get_option( 'description', 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب فلوله لتأكيد المقاس وإتمام الدفع.' );
+				$saved_desc            = (string) $this->get_option( 'description', '' );
+				$legacy_default        = 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب فلوله لتأكيد المقاس وإتمام الدفع.';
+				$this->description     = ( '' === $saved_desc || ( 'فلوله' !== $store_name && $saved_desc === $legacy_default ) ) ? $default_desc : $saved_desc;
 				$this->instructions    = $this->get_option( 'instructions', 'اضغطي على الزر أدناه لإرسال تفاصيل طلبكِ عبر واتساب وإتمام الدفع والتوصيل.' );
 				$this->whatsapp_number = preg_replace( '/[^\d]/', '', (string) $this->get_option( 'whatsapp_number', '' ) );
 				$this->order_status    = $this->get_option( 'order_status', 'on-hold' );
@@ -39,6 +43,7 @@ add_action( 'plugins_loaded', static function (): void {
 			}
 
 			public function init_form_fields(): void {
+				$store_name        = get_settings()['name'];
 				$this->form_fields = [
 					'enabled'         => [
 						'title'   => 'تفعيل / تعطيل',
@@ -56,7 +61,7 @@ add_action( 'plugins_loaded', static function (): void {
 					'description'     => [
 						'title'   => 'الوصف',
 						'type'    => 'textarea',
-						'default' => 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب فلوله لتأكيد المقاس وإتمام الدفع.',
+						'default' => 'سيتم تسجيل طلبكِ وتوجيهكِ مباشرة إلى واتساب ' . $store_name . ' لتأكيد المقاس وإتمام الدفع.',
 					],
 					'whatsapp_number' => [
 						'title'       => 'رقم واتساب الاستلام (دولي بدون +)',

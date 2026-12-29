@@ -2,7 +2,7 @@
 /**
  * Plugin Name: فلوله — متجر العبايات والأزياء النسائية (Falulah Store)
  * Description: متجر WooCommerce عربي متكامل للعبايات والأزياء النسائية — واجهة فاخرة مستقلة عن القالب بهوية فلوله، منتجات متغيرة حقيقية (50–60 / S–XL)، حاسبة مقاسات ذكية، بوابة الدفع عبر واتساب (Blocks + Classic)، تغليف إهداء، شحن مجاني، وتوافق كامل مع HPOS.
- * Version: 3.0.1
+ * Version: 3.0.2
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ namespace Falulah\Store;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '3.0.1';
+const VERSION     = '3.0.2';
 const OPTION_KEY  = 'falulah_store_settings';
 const PAGES_OPT   = 'falulah_store_pages';
 const NONCE_ACT   = 'falulah_store_action';

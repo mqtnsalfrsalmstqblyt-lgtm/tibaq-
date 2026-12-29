@@ -134,14 +134,11 @@ function css_tokens( ?array $opts = null ): string {
 }
 
 /**
- * Resolve uploaded custom logo URL (falls back to WordPress site custom_logo, or empty for vector SVG emblem).
+ * Resolve uploaded custom logo URL (empty = crisp vector SVG emblem, never overridden by stale theme custom_logo).
  */
 function brand_logo_url( ?array $opts = null ): string {
 	$opts = $opts ?? get_settings();
 	$id   = absint( $opts['logo_id'] ?? 0 );
-	if ( $id <= 0 ) {
-		$id = absint( get_theme_mod( 'custom_logo', 0 ) );
-	}
 	if ( $id > 0 ) {
 		$url = wp_get_attachment_image_url( $id, 'medium' );
 		if ( is_string( $url ) && '' !== $url ) {
