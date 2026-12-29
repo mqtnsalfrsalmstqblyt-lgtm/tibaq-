@@ -1,6 +1,6 @@
 <?php
 /**
- * Complete public storefront template for Atheela Store.
+ * Complete public storefront template for Atheela Store v1.1.0.
  *
  * @package Tibaq\Atheela\Store
  */
@@ -13,6 +13,8 @@ $catalog    = query_catalog( [ 'page' => 1, 'per_page' => $opts['per_page'] ] );
 $categories = catalog_categories();
 $cart       = serialize_cart();
 $currency   = currency_config();
+$policies   = footer_policy_links();
+$logo_url   = brand_logo_url( $opts );
 $base_url   = plugin_dir_url( PLUGIN_FILE );
 $ver        = rawurlencode( VERSION );
 $feature    = $catalog['products'][0] ?? null;
@@ -29,33 +31,37 @@ $cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_
 $account_url  = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : home_url( '/my-account/' );
 $ajax_base    = home_url( '/?wc-ajax=atheela_' );
 
+$brand_mark = '' !== $logo_url
+	? '<span class="brand-mark is-img"><img src="' . esc_url( $logo_url ) . '" alt="' . esc_attr( $opts['name'] ) . '"></span>'
+	: '<span class="brand-mark"><svg><use href="#i-logo"/></svg></span>';
+
 $store_payload = [
-	'name'         => $opts['name'],
-	'whatsapp'     => $opts['whatsapp'],
-	'currency'     => $currency,
-	'taxNote'      => tax_note(),
-	'couponsOn'    => function_exists( 'wc_coupons_enabled' ) ? wc_coupons_enabled() : true,
-	'products'     => $catalog['products'],
-	'total'        => $catalog['total'],
-	'page'         => $catalog['page'],
-	'pages'        => $catalog['pages'],
-	'categories'   => $categories,
-	'cart'         => $cart,
-	'nonce'        => wp_create_nonce( NONCE_ACT ),
-	'endpoints'    => [
+	'name'       => $opts['name'],
+	'whatsapp'   => $opts['whatsapp'],
+	'currency'   => $currency,
+	'taxNote'    => tax_note(),
+	'couponsOn'  => function_exists( 'wc_coupons_enabled' ) ? wc_coupons_enabled() : true,
+	'products'   => $catalog['products'],
+	'total'      => $catalog['total'],
+	'page'       => $catalog['page'],
+	'pages'      => $catalog['pages'],
+	'categories' => $categories,
+	'cart'       => $cart,
+	'nonce'      => wp_create_nonce( NONCE_ACT ),
+	'endpoints'  => [
 		'cart'    => esc_url_raw( $ajax_base . 'cart' ),
 		'add'     => esc_url_raw( $ajax_base . 'add' ),
 		'update'  => esc_url_raw( $ajax_base . 'update' ),
 		'coupon'  => esc_url_raw( $ajax_base . 'coupon' ),
 		'catalog' => esc_url_raw( $ajax_base . 'catalog' ),
 	],
-	'urls'         => [
+	'urls'       => [
 		'checkout' => esc_url_raw( $checkout_url ),
 		'cart'     => esc_url_raw( $cart_url ),
 		'account'  => esc_url_raw( $account_url ),
 		'home'     => esc_url_raw( home_url( '/' ) ),
 	],
-	'scope'        => 'atheela:store:' . get_current_blog_id(),
+	'scope'      => 'atheela:store:' . get_current_blog_id(),
 ];
 
 $store_json = wp_json_encode(
@@ -104,10 +110,19 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
 
 <a class="skip" href="#collection">تخطّي إلى المنتجات</a>
 
+<?php if ( '' !== $opts['announcement'] ) : ?>
+  <div id="annBar" class="ann-bar" role="region" aria-label="إعلان المتجر">
+    <div class="ann-inner wrap">
+      <span><?php echo esc_html( $opts['announcement'] ); ?></span>
+      <button type="button" id="annClose" class="ann-close" aria-label="إغلاق الشريط"><svg><use href="#i-close"/></svg></button>
+    </div>
+  </div>
+<?php endif; ?>
+
 <header class="top-shell" aria-label="التنقل الرئيسي">
   <div class="topnav wrap">
     <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="brand" aria-label="<?php echo esc_attr( $opts['name'] . ' ' . $opts['label'] . '، الرئيسية' ); ?>">
-      <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+      <?php echo $brand_mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
       <span class="brand-word"><b><?php echo esc_html( $opts['name'] ); ?></b><span><?php echo esc_html( $opts['label'] ); ?></span></span>
     </a>
     <nav class="nav-links" aria-label="روابط المتجر">
@@ -189,18 +204,34 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
 <footer class="footer">
   <div class="wrap footer-inner">
     <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="brand footer-brand">
-      <span class="brand-mark"><svg><use href="#i-logo"/></svg></span>
+      <?php echo $brand_mark; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
       <span class="brand-word"><b><?php echo esc_html( $opts['name'] ); ?></b><span><?php echo esc_html( $opts['label'] ); ?></span></span>
     </a>
-    <nav class="footer-links" aria-label="روابط سريعة">
+    <nav class="footer-links" aria-label="روابط سريعة وسياسات">
       <a href="<?php echo esc_url( $cart_url ); ?>">السلة</a>
       <a href="<?php echo esc_url( $checkout_url ); ?>">إتمام الطلب</a>
       <a href="<?php echo esc_url( $account_url ); ?>">حسابي</a>
+      <?php foreach ( $policies as $pol ) : ?>
+        <a href="<?php echo esc_url( $pol['url'] ); ?>"><?php echo esc_html( $pol['title'] ); ?></a>
+      <?php endforeach; ?>
       <?php if ( ! empty( $opts['whatsapp'] ) ) : ?>
-        <a href="<?php echo esc_url( 'https://wa.me/' . $opts['whatsapp'] ); ?>" target="_blank" rel="noopener">تواصلي عبر واتساب</a>
+        <a href="<?php echo esc_url( 'https://wa.me/' . $opts['whatsapp'] ); ?>" target="_blank" rel="noopener">واتساب</a>
       <?php endif; ?>
     </nav>
-    <p class="footer-meta"><?php echo esc_html( $opts['footer_note'] ); ?></p>
+  </div>
+  <div class="wrap footer-bottom">
+    <?php if ( ! empty( $opts['show_trust_badges'] ) ) : ?>
+      <div class="pay-badges" aria-label="وسائل الدفع المدعومة">
+        <span>مدى</span><span>Apple Pay</span><span>Visa</span><span>Mastercard</span><span>الدفع عند الاستلام</span>
+        <?php if ( ! empty( $opts['whatsapp'] ) ) : ?><span>الطلب عبر واتساب</span><?php endif; ?>
+      </div>
+    <?php endif; ?>
+    <p class="footer-meta">
+      <?php echo esc_html( $opts['footer_note'] ); ?>
+      <?php if ( ! empty( $opts['cr_number'] ) ) : ?>
+        <span> · <?php echo esc_html( $opts['cr_number'] ); ?></span>
+      <?php endif; ?>
+    </p>
   </div>
 </footer>
 
@@ -208,7 +239,7 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
   <a class="admin-pill" href="<?php echo esc_url( admin_url( 'admin.php?page=atheela-store' ) ); ?>">⚙ لوحة المتجر</a>
 <?php endif; ?>
 
-<!-- Product Detail Modal (supports Simple + Variable products & Gallery) -->
+<!-- Product Detail Modal -->
 <dialog id="productDialog" class="product-dialog" aria-labelledby="detailName">
   <div class="detail-layout">
     <div class="detail-media-col">
@@ -281,6 +312,7 @@ $coming_soon   = 'yes' === get_option( 'woocommerce_coming_soon' );
     </div>
     <p id="cartTaxNote" class="tax-note" hidden></p>
     <a class="primary full checkout-cta" id="checkoutBtn" href="<?php echo esc_url( $checkout_url ); ?>">إتمام الطلب</a>
+    <a class="wa-cart-btn full" id="cartWaBtn" href="#" target="_blank" rel="noopener" hidden><svg><use href="#i-chat"/></svg><span>طلب سريع عبر واتساب</span></a>
     <a class="text-button full center-link" href="<?php echo esc_url( $cart_url ); ?>">عرض صفحة السلة</a>
   </div>
 </dialog>

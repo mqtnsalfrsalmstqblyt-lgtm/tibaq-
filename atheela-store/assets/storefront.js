@@ -824,6 +824,35 @@
     const taxEl = $('#cartTaxNote');
     taxEl.textContent = store.taxNote || '';
     taxEl.hidden = !store.taxNote;
+
+    // Express WhatsApp Cart Checkout Button
+    const waCartBtn = $('#cartWaBtn');
+    if (waCartBtn) {
+      if (store.whatsapp && items.length > 0) {
+        const lines = [
+          'مرحباً، أرغب بالطلب من ' + (store.name || 'المتجر') + ':',
+          '',
+          ...items.map(
+            (it) =>
+              '• ' +
+              it.name +
+              (it.meta ? ' (' + it.meta + ')' : '') +
+              ' × ' +
+              it.qty +
+              ' — ' +
+              money(it.lineTotal),
+          ),
+          '',
+        ];
+        if (discAmt > 0) lines.push('الخصم: -' + money(discAmt));
+        lines.push('الإجمالي: ' + money(cart.total || 0));
+        waCartBtn.href =
+          'https://wa.me/' + encodeURIComponent(store.whatsapp) + '?text=' + encodeURIComponent(lines.join('\n'));
+        waCartBtn.hidden = false;
+      } else {
+        waCartBtn.hidden = true;
+      }
+    }
   }
 
   // Favorites
@@ -1060,6 +1089,19 @@
   $('#toastClose')?.addEventListener('click', () => {
     $('#toast').hidden = true;
   });
+  const annBar = $('#annBar');
+  if (annBar) {
+    const annKey = (store.scope || 'atheela:store') + ':ann_closed';
+    try {
+      if (sessionStorage.getItem(annKey) === '1') annBar.hidden = true;
+    } catch {}
+    $('#annClose')?.addEventListener('click', () => {
+      annBar.hidden = true;
+      try {
+        sessionStorage.setItem(annKey, '1');
+      } catch {}
+    });
+  }
 
   // Initial paint + live cart bootstrap (cache-safe)
   renderFilters();

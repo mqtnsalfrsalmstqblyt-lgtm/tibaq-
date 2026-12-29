@@ -1,4 +1,4 @@
-/* ATHEELA Store v1.0.0 — Harmonized styling for WooCommerce Checkout, Cart, Account & Product pages */
+/* ATHEELA Store v1.1.0 — Harmonized styling for WooCommerce Checkout, Cart, Account & Product pages */
 @font-face {
   font-family: Tajawal;
   src: url("fonts/Tajawal-Regular.woff2") format("woff2");
@@ -31,6 +31,9 @@ body.atheela-wc-page {
   color: var(--ink) !important;
   font-family: Tajawal, system-ui, sans-serif !important;
   overflow-x: clip;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
 }
 
 body.atheela-wc-page h1,
@@ -43,13 +46,18 @@ body.atheela-wc-page textarea {
   font-family: Tajawal, system-ui, sans-serif;
 }
 
-/* Replace clashing default theme blog header & sidebar on WooCommerce checkout/cart/account pages */
+/* Hide clashing default theme blog header, sidebars & unbranded theme footer (Classic + FSE Block themes) */
 body.atheela-wc-page #masthead,
 body.atheela-wc-page .site-header,
 body.atheela-wc-page #right-sidebar,
 body.atheela-wc-page #left-sidebar,
 body.atheela-wc-page .sidebar,
-body.atheela-wc-page .widget-area {
+body.atheela-wc-page .widget-area,
+body.atheela-wc-page .site-footer,
+body.atheela-wc-page #colophon,
+body.atheela-wc-page footer.site-info,
+body.atheela-wc-page header.wp-block-template-part,
+body.atheela-wc-page footer.wp-block-template-part {
   display: none !important;
 }
 
@@ -64,9 +72,8 @@ body.atheela-wc-page #primary {
   float: none !important;
   box-sizing: border-box !important;
 }
-body.atheela-wc-page .site-content {
-  padding: 20px 16px 48px !important;
-}
+body.atheela-wc-page #page { flex: 1 0 auto; }
+body.atheela-wc-page .site-content { padding: 20px 16px 48px !important; }
 body.atheela-wc-page .inside-article,
 body.atheela-wc-page .entry-content {
   background: transparent !important;
@@ -76,7 +83,7 @@ body.atheela-wc-page .entry-content {
   box-sizing: border-box !important;
 }
 
-/* Fix WooCommerce Blocks RTL width/overflow inside container themes */
+/* Fix WooCommerce Blocks RTL width & alignment */
 body.atheela-wc-page .wp-block-woocommerce-checkout,
 body.atheela-wc-page .wp-block-woocommerce-cart,
 body.atheela-wc-page .wc-block-checkout,
@@ -103,6 +110,13 @@ body.atheela-wc-page .wc-block-components-sidebar-layout .wc-block-components-si
   border-radius: 20px;
   padding: 20px !important;
   box-shadow: 0 4px 18px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+body.atheela-wc-page .wc-block-components-sale-badge {
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+  border-color: color-mix(in srgb, var(--sale) 24%, var(--line)) !important;
+  color: var(--sale) !important;
+  background: color-mix(in srgb, var(--sale) 7%, #ffffff) !important;
 }
 
 /* Cohesive Airy Atheela Header on all WooCommerce pages */
@@ -142,15 +156,56 @@ body.atheela-wc-page .wc-block-components-sidebar-layout .wc-block-components-si
   background: var(--pink);
   color: var(--ink);
   flex-shrink: 0;
+  overflow: hidden;
 }
+.atheela-wc-mark.is-img { background: transparent; }
+.atheela-wc-mark.is-img img { width: 100%; height: 100%; object-fit: contain; }
 .atheela-wc-word { display: flex; flex-direction: column; line-height: 1.05; }
 .atheela-wc-word b { font-size: 1.35rem; font-weight: 700; color: var(--ink); }
 .atheela-wc-word span { font-size: .6rem; letter-spacing: .18em; direction: ltr; color: var(--muted); font-weight: 700; margin-top: 2px; }
-.atheela-wc-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: .92rem; font-weight: 700; }
+.atheela-wc-nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: .92rem; font-weight: 700; }
 .atheela-wc-nav a { color: var(--ink) !important; text-decoration: none !important; padding: 6px 10px; border-radius: 999px; transition: background .16s ease; }
 .atheela-wc-nav a:hover { background: var(--soft); }
 .atheela-wc-nav .atheela-wc-back { background: var(--pink); color: var(--ink) !important; padding: 7px 15px; }
 .atheela-wc-nav .atheela-wc-back:hover { opacity: .9; }
+
+/* Cohesive Branded Atheela Footer on all WooCommerce pages */
+.atheela-wc-footer {
+  margin-top: auto;
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  padding: 22px 16px;
+}
+.atheela-wc-footer-inner,
+.atheela-wc-footer-bottom {
+  max-width: 1180px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.atheela-wc-footer-bottom {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.atheela-wc-footer-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: .9rem; font-weight: 500; }
+.atheela-wc-footer-links a { color: var(--muted) !important; text-decoration: none !important; }
+.atheela-wc-footer-links a:hover { color: var(--ink) !important; text-decoration: underline !important; }
+.atheela-pay-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.atheela-pay-badges span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: .76rem;
+  font-weight: 700;
+}
+.atheela-wc-copy { margin: 0; font-size: .84rem; color: var(--muted); }
 
 /* Primary Buttons across Classic & Blocks WooCommerce */
 body.atheela-wc-page .woocommerce a.button.alt,
@@ -220,8 +275,41 @@ body.atheela-wc-page .woocommerce span.onsale {
   padding: 4px 12px;
   line-height: 1.4;
 }
-body.atheela-wc-page .site-footer {
-  background: #ffffff !important;
-  border-top: 1px solid var(--line);
-  color: var(--muted) !important;
+
+/* WhatsApp Checkout Thank You Confirmation Card */
+.atheela-wa-confirm {
+  margin: 0 0 24px;
+  padding: 24px;
+  border-radius: 20px;
+  background: #edf9f3;
+  border: 1px solid #b5e4cd;
+  text-align: center;
 }
+.atheela-wa-confirm h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0d4a2f;
+}
+.atheela-wa-confirm p {
+  margin: 0 0 16px;
+  font-size: .96rem;
+  color: #21573f;
+}
+.atheela-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  background: #15803d;
+  color: #ffffff !important;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none !important;
+  box-shadow: 0 6px 18px rgba(21, 128, 61, .22);
+  transition: transform .16s ease, background .16s ease;
+}
+.atheela-wa-btn:hover { background: #166534; transform: translateY(-1px); }

@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: أثيلة — متجر إلكتروني متكامل (Atheela Store)
- * Description: واجهة متجر WooCommerce عربية عصرية ومتكاملة تعمل للجميع على الصفحة الرئيسية والمتجر مع سلة حقيقية، منتجات بسيطة ومتغيرة، كوبونات خصم، لوحة تحكم للهوية، وتنسيق متكامل لصفحات إتمام الطلب.
- * Version: 1.0.0
+ * Description: متجر WooCommerce عربي متكامل وجاهز للبيع والإطلاق — واجهة عامة هادئة متوازنة، سلة حقيقية، منتجات بسيطة ومتغيرة، كوبونات، صفحات سياسات، وتهيئة فورية للسوق السعودي والخليجي.
+ * Version: 1.1.0
  * Requires at least: 6.5
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -13,7 +13,7 @@ namespace Tibaq\Atheela\Store;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '1.0.0';
+const VERSION     = '1.1.0';
 const OPTION_KEY  = 'atheela_store_settings';
 const NONCE_ACT   = 'atheela_store_action';
 const PLUGIN_FILE = __FILE__;
@@ -23,6 +23,7 @@ require_once PLUGIN_DIR . '/includes/settings.php';
 require_once PLUGIN_DIR . '/includes/catalog.php';
 require_once PLUGIN_DIR . '/includes/ajax.php';
 require_once PLUGIN_DIR . '/includes/woocommerce.php';
+require_once PLUGIN_DIR . '/includes/class-wc-gateway-whatsapp.php';
 require_once PLUGIN_DIR . '/includes/admin.php';
 
 /**
@@ -35,7 +36,7 @@ add_action( 'before_woocommerce_init', static function () {
 } );
 
 /**
- * Activation: seed default settings if missing and flag welcome redirect notice.
+ * Activation: seed default settings if missing.
  */
 register_activation_hook( PLUGIN_FILE, static function () {
 	if ( ! get_option( OPTION_KEY ) ) {
@@ -45,7 +46,7 @@ register_activation_hook( PLUGIN_FILE, static function () {
 } );
 
 /**
- * Check whether the current request should render the standalone Atheela storefront.
+ * Determine whether the current request should render the standalone public Atheela storefront.
  */
 function should_render_storefront(): bool {
 	if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {

@@ -4,25 +4,29 @@ namespace Tibaq\Atheela\Store;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Default brand, storefront, and palette settings.
+ * Default brand, storefront, trust, and palette settings.
  */
 function default_settings(): array {
 	return [
 		'name'              => 'أثيلة',
 		'label'             => 'ATHEELA',
 		'category'          => 'إكسسوارات وهدايا',
+		'announcement'      => '',
 		'hero_title_1'      => 'جمال التفاصيل.',
 		'hero_title_2'      => 'في متناولكِ.',
 		'hero_text'         => 'اختاري قطعتكِ المفضلة وأتمّي طلبكِ بوضوح وسهولة.',
 		'hero_cta'          => 'تصفّحي المجموعة',
+		'logo_id'           => 0,
 		'hero_image_id'     => 0,
 		'whatsapp'          => '',
+		'cr_number'         => '',
 		'free_shipping_min' => 0,
 		'per_page'          => 24,
 		'enable_home'       => 1,
 		'enable_shop'       => 1,
 		'skin_wc_pages'     => 1,
 		'sa_checkout_ux'    => 1,
+		'show_trust_badges' => 1,
 		'footer_note'       => 'تسوق آمن ومباشر · جميع الحقوق محفوظة',
 		'colors'            => [
 			'night' => '#1c1625',
@@ -55,8 +59,9 @@ function get_settings(): array {
 	}
 	$merged['per_page']          = max( 6, min( 60, (int) $merged['per_page'] ) );
 	$merged['free_shipping_min'] = max( 0, (int) $merged['free_shipping_min'] );
+	$merged['logo_id']           = absint( $merged['logo_id'] );
 	$merged['hero_image_id']     = absint( $merged['hero_image_id'] );
-	foreach ( [ 'enable_home', 'enable_shop', 'skin_wc_pages', 'sa_checkout_ux' ] as $flag ) {
+	foreach ( [ 'enable_home', 'enable_shop', 'skin_wc_pages', 'sa_checkout_ux', 'show_trust_badges' ] as $flag ) {
 		$merged[ $flag ] = ! empty( $merged[ $flag ] ) ? 1 : 0;
 	}
 	return $merged;
@@ -69,10 +74,15 @@ function sanitize_settings( array $input ): array {
 	$defaults = default_settings();
 	$clean    = [];
 
-	$text_fields = [ 'name', 'label', 'category', 'hero_title_1', 'hero_title_2', 'hero_text', 'hero_cta', 'footer_note' ];
-	foreach ( $text_fields as $field ) {
+	$required_text = [ 'name', 'label', 'category', 'hero_title_1', 'hero_title_2', 'hero_text', 'hero_cta', 'footer_note' ];
+	foreach ( $required_text as $field ) {
 		$val             = isset( $input[ $field ] ) ? sanitize_text_field( wp_unslash( (string) $input[ $field ] ) ) : '';
 		$clean[ $field ] = '' !== trim( $val ) ? $val : $defaults[ $field ];
+	}
+
+	$optional_text = [ 'announcement', 'cr_number' ];
+	foreach ( $optional_text as $field ) {
+		$clean[ $field ] = isset( $input[ $field ] ) ? trim( sanitize_text_field( wp_unslash( (string) $input[ $field ] ) ) ) : '';
 	}
 
 	$raw_wa            = isset( $input['whatsapp'] ) ? wp_unslash( (string) $input['whatsapp'] ) : '';
@@ -80,9 +90,10 @@ function sanitize_settings( array $input ): array {
 
 	$clean['free_shipping_min'] = max( 0, absint( $input['free_shipping_min'] ?? 0 ) );
 	$clean['per_page']          = max( 6, min( 60, absint( $input['per_page'] ?? 24 ) ) );
+	$clean['logo_id']           = absint( $input['logo_id'] ?? 0 );
 	$clean['hero_image_id']     = absint( $input['hero_image_id'] ?? 0 );
 
-	foreach ( [ 'enable_home', 'enable_shop', 'skin_wc_pages', 'sa_checkout_ux' ] as $flag ) {
+	foreach ( [ 'enable_home', 'enable_shop', 'skin_wc_pages', 'sa_checkout_ux', 'show_trust_badges' ] as $flag ) {
 		$clean[ $flag ] = ! empty( $input[ $flag ] ) ? 1 : 0;
 	}
 
@@ -137,4 +148,48 @@ function tax_note(): string {
 	return wc_prices_include_tax()
 		? 'الأسعار شاملة الضريبة.'
 		: 'الأسعار قبل الضريبة وتُحتسب الضريبة عند إتمام الطلب.';
+}
+
+/**
+ * Resolve optional uploaded store logo URL.
+ */
+function brand_logo_url( ?array $settings = null ): string {
+	$opts = $settings ?? get_settings();
+	if ( ! empty( $opts['logo_id'] ) ) {
+		$url = wp_get_attachment_image_url( (int) $opts['logo_id'], 'medium' );
+		if ( is_string( $url ) && '' !== $url ) {
+			return esc_url_raw( $url );
+		}
+	}
+	return '';
+}
+
+/**
+ * Return published policy page links created by the merchant or our policy generator.
+ */
+function footer_policy_links(): array {
+	$slugs = [
+		'shipping-delivery' => 'الشحن والتوصيل',
+		'returns-exchange'  => 'الاستبدال والاسترجاع',
+		'terms-conditions'  => 'الشروط والأحكام',
+		'privacy-policy'    => 'سياسة الخصوصية',
+	];
+	$links = [];
+	$seen  = [];
+
+	$privacy_id = (int) get_option( 'wp_page_for_privacy_policy' );
+	foreach ( $slugs as $slug => $fallback_label ) {
+		$page = get_page_by_path( $slug );
+		if ( ! $page && 'privacy-policy' === $slug && $privacy_id > 0 ) {
+			$page = get_post( $privacy_id );
+		}
+		if ( $page instanceof \WP_Post && 'publish' === $page->post_status && ! isset( $seen[ $page->ID ] ) ) {
+			$seen[ $page->ID ] = true;
+			$links[]           = [
+				'title' => wp_strip_all_tags( get_the_title( $page ) ) ?: $fallback_label,
+				'url'   => esc_url_raw( get_permalink( $page ) ),
+			];
+		}
+	}
+	return $links;
 }

@@ -26,16 +26,10 @@ function to_minor( $value, ?int $decimals = null ): ?int {
 }
 
 /**
- * Safe placeholder image URL.
+ * Tasteful branded placeholder image URL when a product has no photo yet.
  */
 function placeholder_url(): string {
-	if ( function_exists( 'wc_placeholder_img_src' ) ) {
-		$src = wc_placeholder_img_src( 'woocommerce_thumbnail' );
-		if ( is_string( $src ) && '' !== $src ) {
-			return esc_url_raw( $src );
-		}
-	}
-	return esc_url_raw( plugins_url( 'assets/images/placeholder.webp', WC_PLUGIN_FILE ) );
+	return esc_url_raw( plugin_dir_url( PLUGIN_FILE ) . 'assets/placeholder.svg' );
 }
 
 /**
@@ -110,11 +104,12 @@ function serialize_product( \WC_Product $p, string $placeholder ): ?array {
 	$cat_ids  = $p->get_category_ids();
 	$cat_name = 'منتجات';
 	$cat_slug = 'all';
-	if ( ! empty( $cat_ids ) ) {
-		$term = get_term( (int) $cat_ids[0], 'product_cat' );
-		if ( $term instanceof \WP_Term ) {
+	foreach ( (array) $cat_ids as $cid ) {
+		$term = get_term( (int) $cid, 'product_cat' );
+		if ( $term instanceof \WP_Term && 'uncategorized' !== $term->slug ) {
 			$cat_name = $term->name;
 			$cat_slug = $term->slug;
+			break;
 		}
 	}
 
