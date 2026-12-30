@@ -2,7 +2,7 @@
 /**
  * Plugin Name: هدايا طباق — متجر الألعاب والهدايا (TIBAQ Gifts Store)
  * Description: متجر WooCommerce عربي متكامل للألعاب والهدايا — واجهة مبهجة مستقلة عن القالب بهوية هدايا طباق، مساعد اختيار اللعبة (اللاعبون، العمر، المدة، الميزانية)، بطاقة إهداء «بخطّ قلبك» (Blocks + Classic)، تغليف هدايا، بوابة الدفع عبر واتساب، شحن مجاني تلقائي، وتوافق كامل مع HPOS.
- * Version: 3.1.0
+ * Version: 3.1.1
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ namespace Tibaq\GiftsStore;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '3.1.0';
+const VERSION     = '3.1.1';
 const OPTION_KEY  = 'tibaq_gifts_settings';
 const PAGES_OPT   = 'tibaq_gifts_pages';
 const NONCE_ACT   = 'tibaq_gifts_action';

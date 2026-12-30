@@ -313,7 +313,8 @@
     const giftToggle = c.giftWrapEnabled
       ? `<label class="cart-gift-toggle"><input type="checkbox" id="tq-cart-wrap" ${c.giftWrap ? 'checked' : ''}><span>${esc(c.giftWrapLabel)} (+${c.giftWrapFeeHtml})</span></label>`
       : '';
-    const giftNoteLabel = c.giftMessage ? `تعديل عبارة الإهداء: «${esc(c.giftMessage.slice(0, 32))}${c.giftMessage.length > 32 ? '…' : ''}»` : 'أضف عبارة إهداء «بخطّ قلبك»';
+    const giftPreview = c.giftMessage ? (c.giftMessage.length > 32 ? c.giftMessage.slice(0, 32).replace(/[.\s،؛!?؟]+$/, '') + '…' : c.giftMessage) : '';
+    const giftNoteLabel = giftPreview ? `تعديل عبارة الإهداء: «${esc(giftPreview)}»` : 'أضف عبارة إهداء «بخطّ قلبك»';
 
     const feeRow = c.feesHtml ? `<div class="cart-summary-row"><span>تغليف الإهداء</span><strong>${c.feesHtml}</strong></div>` : '';
     const waBtn = c.whatsappUrl

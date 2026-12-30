@@ -15,11 +15,19 @@ body.tibaq-wc-page {
   text-align: right;
 }
 
-/* Hide theme chrome & sidebars cleanly on Classic AND FSE Block themes */
+/* Hide theme chrome & sidebars cleanly on Classic, FSE Block, AND standalone custom themes */
+body.tibaq-wc-page > header:not(.tibaq-wc-header),
+body.tibaq-wc-page > footer:not(.tibaq-wc-footer),
+body.tibaq-wc-page #page > header:not(.tibaq-wc-header),
+body.tibaq-wc-page #page > footer:not(.tibaq-wc-footer),
+body.tibaq-wc-page .site > header:not(.tibaq-wc-header),
+body.tibaq-wc-page .site > footer:not(.tibaq-wc-footer),
 body.tibaq-wc-page header#masthead,
+body.tibaq-wc-page header.mast,
 body.tibaq-wc-page .site-header,
 body.tibaq-wc-page .main-navigation,
 body.tibaq-wc-page .site-footer,
+body.tibaq-wc-page footer.bottom,
 body.tibaq-wc-page .footer-widgets,
 body.tibaq-wc-page header.wp-block-template-part,
 body.tibaq-wc-page footer.wp-block-template-part,
@@ -41,7 +49,7 @@ body.tibaq-wc-page #page,
 body.tibaq-wc-page .site-content,
 body.tibaq-wc-page #content,
 body.tibaq-wc-page #primary,
-body.tibaq-wc-page main#main,
+body.tibaq-wc-page #primary main#main,
 body.tibaq-wc-page .inside-article,
 body.tibaq-wc-page .entry-content {
   width: 100% !important;
@@ -54,9 +62,13 @@ body.tibaq-wc-page .entry-content {
   background: transparent !important;
 }
 body.tibaq-wc-page #primary,
-body.tibaq-wc-page .wp-site-blocks > main {
+body.tibaq-wc-page .wp-site-blocks > main,
+body.tibaq-wc-page > main {
+  width: 100% !important;
   max-width: 1180px !important;
+  margin-inline: auto !important;
   padding: clamp(18px, 3vw, 32px) clamp(14px, 3vw, 28px) 0 !important;
+  box-sizing: border-box !important;
 }
 body.tibaq-wc-page .entry-title,
 body.tibaq-wc-page .wp-block-post-title {

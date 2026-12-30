@@ -401,7 +401,7 @@ $boot = [
 		<button type="button" data-phrase="للسهرات التي لا نريدها أن تنتهي، ولضحكاتنا التي لا تُنسى. متى نلعب؟">صداقة</button>
 	</div>
 	<textarea id="tq-gift-text" rows="4" maxlength="160" aria-label="عبارة الإهداء" placeholder="اكتب هنا أو اختر مناسبة…"><?php echo esc_textarea( $cart_data['giftMessage'] ); ?></textarea>
-	<div class="gift-counter"><span id="tq-gift-chars">0</span> / 160</div>
+	<div class="gift-counter" dir="ltr"><span id="tq-gift-chars">0</span> / 160</div>
 	<div class="dialog-actions">
 		<button type="button" id="tq-gift-save" class="cta-btn">حفظ الإهداء</button>
 		<button type="button" id="tq-gift-copy" class="ghost-btn">نسخ النص</button>

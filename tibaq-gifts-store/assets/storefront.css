@@ -886,6 +886,12 @@ html:has(dialog[open]) { overflow: hidden; }
   border-radius: 10px;
   background: #fff;
 }
+.picker-form select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline: 11px 32px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23162540' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat left 10px center;
+}
 .picker-form fieldset {
   display: grid;
   gap: 12px;

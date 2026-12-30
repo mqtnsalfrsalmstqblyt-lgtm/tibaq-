@@ -3,7 +3,7 @@ Contributors: tibaq
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.1.0
+Stable tag: 3.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,6 +20,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * توافق كامل مع HPOS، حماية اتجاه العملة العربية `<bdi>`، وتنسيق متكامل لصفحات السلة والدفع و«حسابي».
 
 == Changelog ==
+
+= 3.1.1 =
+* منع تكرار الهيدر والفوتر على الصفحات الداخلية مع أي قالب مفعّل (بما فيها القوالب ذات `<header>`/`<footer>` المباشرة داخل `body`).
+* توحيد الهوامش الجانبية لحاوية `<main>` المباشرة في الدفع والسياسات على الجوال (`360px`) وسطح المكتب.
+* ضبط اتجاه عدّاد أحرف الإهداء (`0 / 160` بـ `dir="ltr"`)، تنظيف علامة `…` في معاينة الإهداء، وتوحيد سهم `<select>` المخصّص داخل درج التصفية.
 
 = 3.1.0 =
 * بناء الإضافة المستقلة عن القالب `tibaq-gifts-store` بهوية هدايا طباق الكاملة.
