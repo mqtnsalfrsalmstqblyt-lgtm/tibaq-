@@ -2,7 +2,7 @@
 /**
  * Plugin Name: رونق — متجر الإكسسوارات النسائية (Rawnaq Store)
  * Description: متجر WooCommerce عربي فاخر للإكسسوارات النسائية والمجوهرات — واجهة مستقلة عن القالب بهوية رونق، منتجات متغيرة حقيقية للخواتم (5–9) مع حاسبة مقاس الخاتم الذكية، تغليف مخملي وبطاقة إهداء (Blocks + Classic)، بوابة الدفع عبر واتساب، شحن مجاني تلقائي، وتوافق كامل مع HPOS.
- * Version: 3.0.0
+ * Version: 3.0.1
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
@@ -15,7 +15,7 @@ namespace Rawnaq\Store;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '3.0.0';
+const VERSION     = '3.0.1';
 const OPTION_KEY  = 'rawnaq_store_settings';
 const PAGES_OPT   = 'rawnaq_store_pages';
 const NONCE_ACT   = 'rawnaq_store_action';

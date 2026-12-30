@@ -246,6 +246,12 @@ body.rawnaq-wc-page .wc-block-cart__sidebar {
   padding: 18px;
   border: 1px solid var(--line, #E7DDD6);
 }
+body.rawnaq-wc-page .woocommerce table.cart td.actions .coupon .input-text {
+  min-width: 165px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #E7DDD6);
+}
 body.rawnaq-wc-page form.checkout.woocommerce-checkout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);

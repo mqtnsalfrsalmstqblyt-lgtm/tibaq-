@@ -53,7 +53,7 @@ description: معيار وهندسة شاملة لبناء أو تطوير أو 
 1. **التوافق الكامل مع HPOS وCheckout Blocks ومزامنة Store API**:
    - صرّح بالتوافق مع `custom_order_tables` و`cart_checkout_blocks` في `before_woocommerce_init`. ممنوع حجب Store API. اشترك في `window.wp.data.subscribe(..., 'wc/store/cart')` داخل `wc-pages.js`.
 2. **حقول الدفع الإضافية الرسمية وبوابة واتساب (Classic + Blocks معاً)**:
-   - سجّل حقل الإهداء عبر `woocommerce_register_additional_checkout_field` مع حفظ المسوّدة في `WC()->session` وحقنها في Blocks وClassic وتوحيد مفتاح الميتا (`_wc_other/...`).
+   - سجّل حقل الإهداء عبر `woocommerce_register_additional_checkout_field` مع حفظ المسوّدة في `WC()->session` وحقنها في Blocks وClassic وتوحيد مفتاح الميتا (`_wc_other/...`). **لا تكتب `(اختياري)` يدوياً في `label` داخل `woocommerce_form_field`** لأن WooCommerce يضيفها تلقائياً للحقول غير الإلزامية، وامنح حقل القسيمة في السلة الكلاسيكية `min-width: 165px` حتى لا يُقصّ نص «رمز القسيمة».
    - نفّذ `WC_Payment_Gateway` و`AbstractPaymentMethodType` مع قراءة اسم المتجر ديناميكياً وتضمين عبارة الإهداء والتغليف في رسالة واتساب، إلى جانب زر «طلب سريع عبر واتساب» في درج السلة.
 3. **تفعيل الشحن المجاني تلقائياً (`woocommerce_package_rates`)**:
    - عند تأهّل الطلب للشحن المجاني (`free_shipping`)، أخفِ `flat_rate` تلقائياً مع إبقاء `local_pickup` إن وُجد.

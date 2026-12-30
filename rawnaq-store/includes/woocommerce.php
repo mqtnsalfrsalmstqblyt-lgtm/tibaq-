@@ -332,7 +332,7 @@ add_action( 'woocommerce_after_order_notes', static function ( $checkout ): void
 		[
 			'type'        => 'text',
 			'maxlength'   => 160,
-			'label'       => 'عبارة بطاقة الإهداء (اختياري)',
+			'label'       => 'عبارة بطاقة الإهداء',
 			'placeholder' => 'اكتبي كلماتكِ هنا، حتى 160 حرفاً',
 			'class'       => [ 'form-row-wide' ],
 		],

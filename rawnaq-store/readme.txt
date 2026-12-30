@@ -3,7 +3,7 @@ Contributors: rawnaq
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.0.0
+Stable tag: 3.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,6 +19,10 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * توافق كامل مع HPOS، حماية اتجاه العملة العربية `<bdi>`، وتنسيق فاخر لصفحات السلة والدفع و«حسابي».
 
 == Changelog ==
+
+= 3.0.1 =
+* إزالة تكرار `(اختياري)` من عنوان حقل بطاقة الإهداء في الدفع الكلاسيكي (لأن WooCommerce يضيفها تلقائياً).
+* توسعة حقل «رمز القسيمة» في صفحة السلة الكلاسيكية (`min-width: 165px`) ليظهر كاملاً دون قصّ.
 
 = 3.0.0 =
 * إعادة بناء كاملة ونظيفة لمتجر رونق كإضافة مستقلة عن القالب تغني عن الإضافات القديمة المكدّسة.
