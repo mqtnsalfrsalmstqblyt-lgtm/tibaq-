@@ -3,7 +3,7 @@ Contributors: falulah
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 3.0.2
+Stable tag: 3.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,6 +21,11 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * تفعيل تلقائي للشحن المجاني فور بلوغ الحد المحدد، حساب دقيق للمخزون المشترك بين المقاسات (stockId)، روابط مباشرة للقطع (#piece-ID)، شريط تصنيفات بأيقونات وأسهم تمرير متكيّفة مع RTL، وتصميم موحّد لصفحات السلة وإتمام الطلب وحسابي والسياسات.
 
 == Changelog ==
+
+= 3.0.3 =
+* ضبط إشعار الإضافة السفلي (`toast`) بـ `inset-inline: 16px; width: fit-content; margin-inline: auto` ليبقى رشيقاً على سطر واحد على الجوال.
+* تثبيت شارة العداد فوق أيقونة السلة والمفضلة باتجاه الخارج حتى لا تغطّي الأرقام من خانتين (`10+`) أعلى أيقونة الحقيبة.
+* استبدال السهم الافتراضي لقائمة الترتيب بسهم SVG متوازن وموحّد عبر كل المتصفحات.
 
 = 3.0.2 =
 * إزالة تراكم الحواف (padding) من حاويات القوالب المتداخلة (GeneratePress / Astra / FSE) ليظهر نموذج إتمام الطلب والسلة وحسابي بعرض كامل مريح حتى على شاشات 360px.
