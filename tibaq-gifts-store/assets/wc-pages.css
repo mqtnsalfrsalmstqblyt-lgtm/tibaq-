@@ -1,0 +1,630 @@
+@font-face {
+  font-family: 'Alexandria';
+  src: url('fonts/alexandria-ar.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+body.tibaq-wc-page {
+  background: var(--paper, #FFFFFF);
+  color: var(--ink, #162540);
+  font-family: 'Alexandria', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  direction: rtl;
+  text-align: right;
+}
+
+/* Hide theme chrome & sidebars cleanly on Classic AND FSE Block themes */
+body.tibaq-wc-page header#masthead,
+body.tibaq-wc-page .site-header,
+body.tibaq-wc-page .main-navigation,
+body.tibaq-wc-page .site-footer,
+body.tibaq-wc-page .footer-widgets,
+body.tibaq-wc-page header.wp-block-template-part,
+body.tibaq-wc-page footer.wp-block-template-part,
+body.tibaq-wc-page .wp-site-blocks > header:not(.tibaq-wc-header),
+body.tibaq-wc-page .wp-site-blocks > footer:not(.tibaq-wc-footer),
+body.tibaq-wc-page .wp-site-blocks > search,
+body.tibaq-wc-page .wp-site-blocks search,
+body.tibaq-wc-page .wp-block-search,
+body.tibaq-wc-page #right-sidebar,
+body.tibaq-wc-page #left-sidebar,
+body.tibaq-wc-page #secondary,
+body.tibaq-wc-page .sidebar,
+body.tibaq-wc-page .widget-area {
+  display: none !important;
+}
+
+/* Flatten nested theme containers so mobile 360px NEVER gets double padding */
+body.tibaq-wc-page #page,
+body.tibaq-wc-page .site-content,
+body.tibaq-wc-page #content,
+body.tibaq-wc-page #primary,
+body.tibaq-wc-page main#main,
+body.tibaq-wc-page .inside-article,
+body.tibaq-wc-page .entry-content {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+  padding-inline: 0 !important;
+  float: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+body.tibaq-wc-page #primary,
+body.tibaq-wc-page .wp-site-blocks > main {
+  max-width: 1180px !important;
+  padding: clamp(18px, 3vw, 32px) clamp(14px, 3vw, 28px) 0 !important;
+}
+body.tibaq-wc-page .entry-title,
+body.tibaq-wc-page .wp-block-post-title {
+  margin: 0 0 18px;
+  font-size: clamp(1.55rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: var(--ink, #162540);
+  line-height: 1.3;
+}
+
+/* Critical HTML5 <bdi> RTL currency order fix */
+body.tibaq-wc-page bdi,
+body.tibaq-wc-page .wc-block-formatted-money-amount bdi,
+body.tibaq-wc-page .woocommerce-Price-amount bdi {
+  direction: rtl !important;
+  unicode-bidi: isolate !important;
+  font-variant-numeric: tabular-nums;
+}
+body.tibaq-wc-page .tibaq-specs bdi[dir="ltr"] {
+  direction: ltr !important;
+}
+
+/* Cohesive TIBAQ Header */
+.tibaq-wc-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(255, 255, 255, .96);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line, #E5E8EB);
+}
+.tibaq-wc-header-inner {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 28px);
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  box-sizing: border-box;
+}
+.tibaq-wc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--ink, #162540);
+  white-space: nowrap;
+  min-width: 0;
+}
+.tibaq-wc-mark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.tibaq-wc-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tibaq-wc-word {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.28;
+}
+.tibaq-wc-word b { font-size: 1.15rem; font-weight: 820; }
+.tibaq-wc-word span { font-size: .56rem; letter-spacing: .18em; color: var(--muted, #586579); font-weight: 700; margin-top: 2px; }
+
+.tibaq-wc-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: .88rem;
+  font-weight: 650;
+  flex-shrink: 0;
+}
+.tibaq-wc-nav a {
+  color: var(--ink, #162540);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.tibaq-wc-back {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB);
+}
+.tibaq-wc-back:hover { background: #E9EDF2; }
+.tibaq-wc-cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tibaq-wc-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold, #FFDA38);
+  color: var(--ink, #162540);
+  font-size: .74rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+.tibaq-wc-count[hidden] { display: none !important; }
+
+/* Cohesive Navy Footer */
+.tibaq-wc-footer {
+  margin-top: 48px;
+  background: var(--ink, #162540);
+  color: #fff;
+  padding: 28px 0 24px;
+}
+.tibaq-wc-footer-inner,
+.tibaq-wc-footer-bottom {
+  width: min(100%, 1180px);
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 28px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.tibaq-wc-brand.is-light { color: #fff; }
+.tibaq-wc-brand.is-light .tibaq-wc-mark {
+  background: #fff;
+  border-radius: 10px;
+  padding: 4px;
+}
+.tibaq-wc-brand.is-light .tibaq-wc-word span { color: #CBD6E6; }
+.tibaq-wc-footer-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: .88rem;
+}
+.tibaq-wc-footer-links a { color: #E8EEF7; text-decoration: none; }
+.tibaq-wc-footer-links a:hover { color: var(--gold, #FFDA38); text-decoration: underline; }
+.tibaq-wc-footer-bottom {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+.tibaq-pay-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.tibaq-pay-badges span {
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .18);
+  font-size: .78rem;
+  font-weight: 600;
+}
+.tibaq-wc-copy { margin: 0; font-size: .82rem; color: #CBD6E6; }
+
+/* Buttons, Inputs, Notices (Blocks + Classic) */
+body.tibaq-wc-page .wp-block-button__link,
+body.tibaq-wc-page .wc-block-components-button:not(.is-link),
+body.tibaq-wc-page button.single_add_to_cart_button,
+body.tibaq-wc-page .woocommerce a.button,
+body.tibaq-wc-page .woocommerce button.button,
+body.tibaq-wc-page .woocommerce input.button {
+  background-color: var(--ink, #162540) !important;
+  color: #FFFFFF !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  padding: 12px 22px !important;
+  font-family: 'Alexandria', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: .92rem !important;
+  line-height: 1.35 !important;
+}
+body.tibaq-wc-page .woocommerce a.button.alt,
+body.tibaq-wc-page .woocommerce button.button.alt,
+body.tibaq-wc-page .wc-block-cart__submit-button,
+body.tibaq-wc-page .wc-block-components-checkout-place-order-button {
+  background-color: var(--gold, #FFDA38) !important;
+  color: var(--ink, #162540) !important;
+}
+body.tibaq-wc-page .woocommerce a.button.alt:hover,
+body.tibaq-wc-page .woocommerce button.button.alt:hover,
+body.tibaq-wc-page .wc-block-cart__submit-button:hover,
+body.tibaq-wc-page .wc-block-components-checkout-place-order-button:hover {
+  background-color: var(--gold-hover, #F5CA18) !important;
+}
+
+body.tibaq-wc-page .woocommerce form .form-row label {
+  display: block;
+  font-size: .86rem;
+  font-weight: 650;
+  color: var(--ink, #162540);
+  margin-bottom: 6px;
+}
+body.tibaq-wc-page .woocommerce form .form-row input.input-text,
+body.tibaq-wc-page .woocommerce form .form-row textarea,
+body.tibaq-wc-page .woocommerce form .form-row select,
+body.tibaq-wc-page .select2-container--default .select2-selection--single {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #CBD3DF;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: var(--ink, #162540);
+  font-family: 'Alexandria', sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+body.tibaq-wc-page .woocommerce form .form-row textarea { min-height: 88px; }
+
+body.tibaq-wc-page .woocommerce-info,
+body.tibaq-wc-page .woocommerce-message,
+body.tibaq-wc-page .woocommerce-error {
+  border-top: 0 !important;
+  border: 1px solid var(--line, #E5E8EB);
+  border-inline-start: 4px solid var(--gold, #FFDA38);
+  border-radius: 14px;
+  background: var(--soft, #F5F6F7);
+  color: var(--ink, #162540);
+  padding: 14px 18px !important;
+  margin-bottom: 18px;
+  font-size: .9rem;
+}
+body.tibaq-wc-page .woocommerce-info::before,
+body.tibaq-wc-page .woocommerce-message::before,
+body.tibaq-wc-page .woocommerce-error::before { display: none !important; }
+body.tibaq-wc-page .woocommerce-error { border-inline-start-color: var(--coral, #BD3142); background: #FDF4F5; }
+body.tibaq-wc-page .woocommerce-message { border-inline-start-color: var(--ok, #156346); background: #EFF8F3; }
+
+/* Blocks Checkout & Cart Sidebar Cards */
+body.tibaq-wc-page .wc-block-checkout__sidebar .wc-block-components-checkout-order-summary-block,
+body.tibaq-wc-page .wc-block-cart__sidebar {
+  border-radius: 18px;
+  background: var(--soft, #F5F6F7);
+  padding: 18px;
+  border: 1px solid var(--line, #E5E8EB);
+}
+
+/* Classic Checkout 2-Column Luxury Layout */
+body.tibaq-wc-page form.checkout.woocommerce-checkout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: 24px;
+  align-items: start;
+}
+body.tibaq-wc-page form.checkout > .woocommerce-NoticeGroup-checkout { grid-column: 1 / -1; }
+body.tibaq-wc-page form.checkout #customer_details {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 26px);
+}
+body.tibaq-wc-page form.checkout #customer_details .col-1,
+body.tibaq-wc-page form.checkout #customer_details .col-2 { width: 100%; float: none; }
+body.tibaq-wc-page form.checkout #customer_details .col-2 {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line, #E5E8EB);
+}
+body.tibaq-wc-page form.checkout h3 {
+  margin: 0 0 14px;
+  font-size: 1.2rem;
+  color: var(--ink, #162540);
+}
+body.tibaq-wc-page form.checkout #order_review_heading { display: none; }
+body.tibaq-wc-page form.checkout #order_review {
+  width: 100%;
+  float: none;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 24px);
+}
+body.tibaq-wc-page table.woocommerce-checkout-review-order-table {
+  width: 100%;
+  border: 0;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+body.tibaq-wc-page table.woocommerce-checkout-review-order-table th,
+body.tibaq-wc-page table.woocommerce-checkout-review-order-table td {
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line, #E5E8EB);
+  font-size: .9rem;
+}
+body.tibaq-wc-page .woocommerce-checkout #payment {
+  background: #fff !important;
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 14px;
+  padding: 4px;
+}
+body.tibaq-wc-page #payment ul.payment_methods {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line, #E5E8EB);
+  margin: 0;
+  list-style: none;
+}
+body.tibaq-wc-page #payment div.payment_box {
+  background: var(--soft, #F5F6F7) !important;
+  color: var(--muted, #586579) !important;
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 10px;
+  font-size: .86rem;
+}
+body.tibaq-wc-page #payment div.payment_box::before { display: none !important; }
+body.tibaq-wc-page #payment div.form-row.place-order { padding: 14px; margin: 0; }
+body.tibaq-wc-page #payment #place_order { width: 100%; min-height: 48px; margin-top: 10px; }
+
+/* My Account Page (Login, Register, Dashboard Tabs, Orders, Addresses) */
+body.tibaq-wc-page.woocommerce-account .u-columns.col2-set,
+body.tibaq-wc-page.woocommerce-account #customer_login {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+}
+body.tibaq-wc-page.woocommerce-account #customer_login .u-column1,
+body.tibaq-wc-page.woocommerce-account #customer_login .u-column2 {
+  width: 100% !important;
+  float: none !important;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 26px);
+}
+body.tibaq-wc-page.woocommerce-account form.login,
+body.tibaq-wc-page.woocommerce-account form.register {
+  border: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent;
+}
+body.tibaq-wc-page.woocommerce-account:not(.logged-in) .woocommerce form.login:not(#customer_login form) {
+  max-width: 480px;
+  margin-inline: auto !important;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB) !important;
+  border-radius: 18px;
+  padding: clamp(20px, 3vw, 28px) !important;
+}
+body.tibaq-wc-page.woocommerce-account form.login button[type="submit"],
+body.tibaq-wc-page.woocommerce-account form.register button[type="submit"] {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 8px;
+}
+body.tibaq-wc-page.woocommerce-account.logged-in .woocommerce {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+body.tibaq-wc-page .woocommerce-MyAccount-navigation {
+  width: 100% !important;
+  float: none !important;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 18px;
+  padding: 12px;
+}
+body.tibaq-wc-page .woocommerce-MyAccount-navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body.tibaq-wc-page .woocommerce-MyAccount-navigation li a {
+  display: block;
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--ink, #162540);
+  font-weight: 600;
+  font-size: .9rem;
+  text-decoration: none;
+}
+body.tibaq-wc-page .woocommerce-MyAccount-navigation li a:hover { background: #fff; }
+body.tibaq-wc-page .woocommerce-MyAccount-navigation li.is-active a {
+  background: var(--ink, #162540);
+  color: #fff;
+  font-weight: 700;
+}
+body.tibaq-wc-page .woocommerce-MyAccount-content {
+  width: 100% !important;
+  float: none !important;
+  background: #fff;
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 26px);
+}
+body.tibaq-wc-page .woocommerce-Addresses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+body.tibaq-wc-page .woocommerce-Address {
+  width: 100% !important;
+  float: none !important;
+  background: var(--soft, #F5F6F7);
+  border: 1px solid var(--line, #E5E8EB);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+/* Single Product Game Specs & Gift Note Box */
+.tibaq-specs.is-full {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+}
+.tibaq-specs.is-full span {
+  flex: 1;
+  min-width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  background: var(--soft, #F5F6F7);
+}
+.tibaq-specs.is-full em { font-style: normal; font-size: .78rem; color: var(--muted, #586579); }
+.tibaq-specs.is-full bdi { font-size: .98rem; font-weight: 750; color: var(--ink, #162540); }
+
+.tibaq-pdp-extras { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+.tibaq-pdp-gift-box {
+  background: var(--warm, #FFF4DB);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.tibaq-pdp-gift-box label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .88rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.tibaq-pdp-gift-row { display: flex; gap: 8px; }
+.tibaq-pdp-gift-row input {
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #E5CE8E;
+  border-radius: 10px;
+  background: #fff;
+  font-family: 'Alexandria', sans-serif;
+  font-size: .9rem;
+}
+.tibaq-pdp-gift-save {
+  padding: 0 18px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink, #162540);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tibaq-pdp-gift-status { display: block; margin-top: 6px; font-size: .8rem; color: var(--ok, #156346); font-weight: 600; }
+
+.tibaq-pdp-help details { border-bottom: 1px solid var(--line, #E5E8EB); }
+.tibaq-pdp-help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-weight: 650;
+  font-size: .92rem;
+  cursor: pointer;
+  list-style: none;
+}
+.tibaq-pdp-help summary::-webkit-details-marker { display: none; }
+.tibaq-pdp-help p { margin: 0 0 12px; font-size: .86rem; color: var(--muted, #586579); line-height: 1.75; }
+
+/* Policy Page Card */
+body.tibaq-policy-page .entry-content {
+  max-width: 780px !important;
+  margin: 12px auto 28px !important;
+  padding: clamp(20px, 3vw, 30px) !important;
+  background: var(--soft, #F5F6F7) !important;
+  border: 1px solid var(--line, #E5E8EB) !important;
+  border-radius: 18px;
+  line-height: 1.85;
+}
+
+/* WhatsApp Thank-You Card */
+.tibaq-wa-confirm {
+  margin: 20px 0 28px;
+  padding: 24px;
+  border-radius: 18px;
+  background: var(--warm, #FFF4DB);
+  border: 1px solid #F0D078;
+  text-align: center;
+}
+.tibaq-wa-confirm h2 { margin: 0 0 8px; color: var(--ink, #162540); }
+.tibaq-wa-confirm p { margin: 0 0 18px; color: var(--muted, #586579); }
+.tibaq-wa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 26px;
+  border-radius: 12px;
+  background: var(--wa, #126E38);
+  color: #fff !important;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.tibaq-wa-btn:hover { background: var(--wa-hover, #0E562C); }
+
+@media (max-width: 860px) {
+  body.tibaq-wc-page form.checkout.woocommerce-checkout,
+  body.tibaq-wc-page.woocommerce-account .u-columns.col2-set,
+  body.tibaq-wc-page.woocommerce-account #customer_login,
+  body.tibaq-wc-page.woocommerce-account.logged-in .woocommerce,
+  body.tibaq-wc-page .woocommerce-Addresses {
+    grid-template-columns: 1fr;
+  }
+  body.tibaq-wc-page .woocommerce-MyAccount-navigation {
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.tibaq-wc-page .woocommerce-MyAccount-navigation::-webkit-scrollbar { display: none; }
+  body.tibaq-wc-page .woocommerce-MyAccount-navigation ul {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  body.tibaq-wc-page .woocommerce-MyAccount-navigation li { flex: 0 0 auto; }
+  body.tibaq-wc-page .woocommerce-MyAccount-navigation li a {
+    white-space: nowrap;
+    padding: 8px 14px;
+    font-size: .84rem;
+    border-radius: 999px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tibaq-wc-header-inner { height: 56px; gap: 6px; padding-inline: 12px; width: 100%; }
+  .tibaq-wc-brand { gap: 6px; }
+  .tibaq-wc-mark { width: 28px; height: 28px; }
+  .tibaq-wc-word b { font-size: .95rem; }
+  .tibaq-wc-word span { display: none; }
+  .tibaq-wc-nav { gap: 7px; font-size: .75rem; }
+  .tibaq-wc-back { padding: 4px 9px; font-size: .74rem; }
+  .tibaq-wc-count { min-width: 18px; height: 18px; font-size: .68rem; }
+  body.tibaq-wc-page .woocommerce form .form-row-first,
+  body.tibaq-wc-page .woocommerce form .form-row-last {
+    width: 100% !important;
+    float: none !important;
+  }
+}
